@@ -1,0 +1,29 @@
+/* มือถือ/แท็บเล็ต: กว้างไม่เกิน 440px สูงตามสัดส่วน → กรอบแม่ตัดให้เห็นแค่ช่วงดาดฟ้า
+   ส่วนที่เกิน viewBox (ฟ้า ตึกข้างๆ) เติมด้านข้างให้เต็มจอ */
+.dorm-building {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+/* คอม: เห็นตึกทั้งหลังเต็มความสูง */
+@media (min-width: 900px) {
+  .dorm-building {
+    max-width: none;
+    height: 100%;
+  }
+}
+
+/* ไฟห้องเดียวที่ค่อยๆ ติดตอนเปิดหน้า: เป็นจุดเคลื่อนไหวเดียวของหน้า */
+.dorm-building .window.late {
+  animation: dm-light-on 0.5s ease-out 0.9s backwards;
+}
+
+@keyframes dm-light-on {
+  from {
+    fill: var(--primary);
+  }
+}
