@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { getDashboardSummary } from '../api/api.ts'
 import { PLACEHOLDER } from '../api/placeholder.ts'
+import { findArea, listMyBookings, slotLabel, type Booking } from '../api/booking.ts'
+import { localDate } from '../api/format.ts'
+import { contractInfo, formatBaht, getMyRoom, type Room } from '../api/room.ts'
 import { STATUS_LABEL, type DashboardSummary, type User } from '../api/types.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
@@ -11,18 +14,24 @@ import './DashboardPage.css'
 export default function DashboardPage() {
   const user = useOutletContext<User>()
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
+  const [room, setRoom] = useState<Room | null>(null)
+  const [bookings, setBookings] = useState<Booking[]>([])
   const [error, setError] = useState('')
 
   useEffect(() => {
-    getDashboardSummary()
-      .then(setSummary)
+    Promise.all([getDashboardSummary(), getMyRoom(user), listMyBookings(user)])
+      .then(([sum, r, bk]) => {
+        setSummary(sum)
+        setRoom(r)
+        // ที่จะถึง = ยังไม่ผ่าน และยังมีผล เรียงใกล้สุดก่อน
+        setBookings(bk.filter((b) => b.date >= localDate(0) && (b.status === 'pending' || b.status === 'confirmed')).reverse().slice(0, 3))
+      })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'โหลดข้อมูลไม่สำเร็จ'))
-  }, [])
+  }, [user])
 
   if (error) return <p role="alert">{error}</p>
-  if (!summary) return <p>กำลังโหลด…</p>
+  if (!summary || !room) return <p>กำลังโหลด…</p>
 
-  const { room } = PLACEHOLDER
   const unread = PLACEHOLDER.notifications.filter((n) => n.unread).length
   const recent = summary.recentRepairs.filter((r) => r.status === 'pending' || r.status === 'in_progress').slice(0, 3)
 
@@ -54,10 +63,10 @@ export default function DashboardPage() {
           <div className="db-card-head"><h2>ห้องของฉัน</h2><Link to="/room">ดูข้อมูลห้อง</Link></div>
           <p className="db-room-no">{user.roomNo}</p>
           <dl className="db-facts">
-            <div><dt>ชั้น / ขนาด</dt><dd>{room.floor} · {room.size}</dd></div>
-            <div><dt>ค่าเช่า</dt><dd>{room.rent}</dd></div>
-            <div><dt>เจ้าของห้อง</dt><dd>{user.role === 'owner' ? 'คุณ (เจ้าของห้อง)' : room.ownerName}</dd></div>
-            <div><dt>สัญญาเหลือ</dt><dd>{room.contractDaysLeft} วัน</dd></div>
+            <div><dt>ชั้น / ขนาด</dt><dd>{room.floor} · {room.size} ตร.ม.</dd></div>
+            <div><dt>ค่าเช่า</dt><dd>{formatBaht(room.rent)}</dd></div>
+            <div><dt>เจ้าของห้อง</dt><dd>{user.role === 'owner' ? 'คุณ (เจ้าของห้อง)' : room.owner.name}</dd></div>
+            <div><dt>สัญญาเหลือ</dt><dd>{room.contract ? `${Math.max(0, contractInfo(room.contract).daysLeft)} วัน` : '—'}</dd></div>
           </dl>
         </section>
 
@@ -84,14 +93,14 @@ export default function DashboardPage() {
 
         <section className="db-card">
           <div className="db-card-head"><h2>การจองที่จะถึง</h2><Link to="/bookings">การจองของฉัน</Link></div>
-          {PLACEHOLDER.bookings.length === 0 ? (
+          {bookings.length === 0 ? (
             <p className="db-muted">ยังไม่มีการจอง</p>
           ) : (
             <ul className="db-bookings">
-              {PLACEHOLDER.bookings.map((b) => (
+              {bookings.map((b) => (
                 <li key={b.id}>
-                  <span className="db-date"><strong>{b.day}</strong>{b.month}</span>
-                  <span>{b.place}<br /><span className="db-muted">{b.time}</span></span>
+                  <span className="db-date"><strong>{Number(b.date.slice(8))}</strong>{new Date(b.date).toLocaleDateString('th-TH', { month: 'short' })}</span>
+                  <Link to={`/bookings/${b.id}`}>{findArea(b.areaId)?.name}<br /><span className="db-muted">{slotLabel(b.startHour)}</span></Link>
                 </li>
               ))}
             </ul>

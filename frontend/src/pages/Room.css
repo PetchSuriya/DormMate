@@ -1,0 +1,39 @@
+/* หน้าข้อมูลห้อง (เจ้าของ/ผู้เช่า) — โครงพื้นฐาน ดีไซน์จริงทำทีหลัง */
+.rm-grid { display: grid; gap: 16px; }
+.rm-narrow { max-width: 640px; }
+.rm-title { display: flex; align-items: center; gap: 14px; }
+.rm-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0; }
+.rm-facts-2 { grid-template-columns: 1fr 1fr; }
+.rm-facts dt { color: var(--ink-soft); font-size: 13px; }
+.rm-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.rm-full { grid-column: 1 / -1; }
+.rm-text { font-weight: 400 !important; white-space: pre-wrap; }
+.rm-hint { margin-top: 6px !important; font-size: 13px; }
+.rm-dates { display: grid; gap: 20px; align-items: start; }
+
+/* ป้าย: สถานะห้อง + สถานะสัญญา */
+.rm-pill { display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.rm-pill.is-occupied, .rm-pill.is-active { background: #d9f2e2; color: #2c6b45; }
+.rm-pill.is-vacant { background: #eef0f2; color: var(--ink-soft); }
+.rm-pill.is-ending { background: #fff1c7; color: #7a5a00; }
+.rm-pill.is-expired { background: var(--danger-bg); color: var(--danger); }
+
+.rm-contract { display: grid; gap: 14px; }
+.rm-contract-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rm-days strong { font-size: 30px; color: var(--focus); }
+.rm-bar { height: 10px; overflow: hidden; border-radius: 99px; background: var(--field); }
+.rm-bar span { display: block; height: 100%; border-radius: inherit; background: var(--focus); }
+.rm-bar.is-ending span { background: var(--lamp); }
+.rm-bar.is-expired span { background: var(--danger); }
+
+/* แถบข้อความ */
+.rm-saved { padding: 12px 18px; border-radius: 14px; border-left: 5px solid var(--focus); background: #d9f2e2; color: var(--ink); font-weight: 600; }
+.rm-warn { padding: 14px 18px; border-radius: 14px; border-left: 5px solid var(--lamp); background: #fff4d1; color: var(--ink); }
+.rm-warn.is-expired { border-left-color: var(--danger); background: var(--danger-bg); }
+.rm-warn a { color: inherit; font-weight: 600; }
+
+@media (min-width: 720px) {
+  .rm-grid { grid-template-columns: 1fr 1fr; }
+  .rm-wide { grid-column: 1 / -1; }
+  .rm-dates { grid-template-columns: 1fr 1fr; }
+}

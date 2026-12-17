@@ -1,0 +1,54 @@
+/* หน้าจองพื้นที่ส่วนกลาง — โครงพื้นฐาน ดีไซน์จริงทำทีหลัง (ใช้ฟอร์ม/ตาราง/dialog จาก Repairs.css) */
+.bk-section { margin-top: 8px !important; }
+
+/* การ์ดพื้นที่ */
+.bk-areas { display: grid; gap: 16px; }
+.bk-area { height: 100%; color: var(--ink) !important; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.bk-area:hover { border-color: var(--focus); box-shadow: 0 8px 20px -12px rgb(43 48 65 / .35); }
+.bk-area-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 20px; margin: 0; }
+.bk-area-facts dt { color: var(--ink-soft); font-size: 13px; }
+.bk-area-facts dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.bk-free { justify-self: start; padding: 4px 12px; border-radius: 99px; background: #d9f2e2; color: #2c6b45; font-size: 14px; font-weight: 600; }
+.bk-free.is-full { background: #eef0f2; color: var(--ink-soft); }
+
+/* ป้ายสถานะการจอง */
+.bk-status { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.bk-status.is-pending { background: #e6e9f1; color: var(--primary); }
+.bk-status.is-confirmed { background: #d9f2e2; color: #2c6b45; }
+.bk-status.is-used { background: var(--sky); color: #2f5f64; }
+.bk-status.is-rejected { background: var(--danger-bg); color: var(--danger); }
+.bk-status.is-cancelled { background: #eef0f2; color: var(--ink-soft); }
+
+/* ฟอร์ม + กล่องสรุป */
+.bk-layout { display: grid; gap: 16px; align-items: start; }
+.bk-layout .rp-form { max-width: none; }
+.bk-side { display: grid; gap: 16px; }
+.bk-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.bk-slot { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.bk-slot input { position: absolute; opacity: 0; pointer-events: none; }
+.bk-slot:hover:not(.is-off) { border-color: var(--focus); }
+.bk-slot:has(input:checked) { border-color: var(--focus); background: var(--sky); font-weight: 600; }
+.bk-slot:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.bk-slot.is-off { background: #eef0f2; color: #9aa1b2; text-decoration: line-through; cursor: not-allowed; }
+.bk-summary { display: grid; gap: 10px; margin: 0; }
+.bk-summary div { display: flex; justify-content: space-between; gap: 12px; }
+.bk-summary dt { color: var(--ink-soft); }
+.bk-summary dd { margin: 0; font-weight: 600; text-align: right; }
+.bk-rules { display: grid; gap: 6px; padding-left: 18px !important; list-style: disc !important; color: var(--ink-soft); font-size: 14px; }
+
+/* รายละเอียด */
+.bk-detail { max-width: 760px; }
+.bk-rejected { display: grid; gap: 8px; max-width: 760px; padding: 16px 18px; border-radius: 14px; border-left: 5px solid var(--danger); background: var(--danger-bg); }
+
+@media (min-width: 720px) {
+  .bk-areas { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 1024px) {
+  .bk-layout { grid-template-columns: minmax(0, 1fr) 320px; }
+  .bk-side { position: sticky; top: 28px; }
+}
+
+@media (min-width: 1280px) {
+  .bk-areas { grid-template-columns: repeat(4, 1fr); }
+}

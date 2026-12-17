@@ -28,6 +28,7 @@ export default function NewRepairPage() {
   const [submitting, setSubmitting] = useState(false)
   const [created, setCreated] = useState<Repair | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  const clear = (...fs: Field[]) => setErrors((e) => { const n = { ...e }; fs.forEach((f) => delete n[f]); return n })
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -90,7 +91,7 @@ export default function NewRepairPage() {
                   name="category"
                   value={c}
                   checked={category === c}
-                  onChange={() => setCategory(c)}
+                  onChange={() => { setCategory(c); clear('category') }}
                   data-field={i === 0 ? 'category' : undefined}
                 />
                 {CATEGORY_LABEL[c]}
@@ -108,7 +109,7 @@ export default function NewRepairPage() {
             value={title}
             maxLength={100}
             placeholder="เช่น แอร์ไม่เย็น"
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => { setTitle(e.target.value); clear('title') }}
             aria-invalid={Boolean(errors.title)}
             aria-describedby={errors.title ? 'err-title' : undefined}
           />
@@ -124,7 +125,7 @@ export default function NewRepairPage() {
             value={detail}
             maxLength={1000}
             placeholder="อาการ จุดที่เสีย เวลาที่สะดวกให้ช่างเข้า"
-            onChange={(e) => setDetail(e.target.value)}
+            onChange={(e) => { setDetail(e.target.value); clear('detail') }}
             aria-invalid={Boolean(errors.detail)}
             aria-describedby={errors.detail ? 'err-detail' : undefined}
           />
