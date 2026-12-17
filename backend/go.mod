@@ -1,4 +1,4 @@
-module go-fiber-template
+module dormmate-backend
 
 go 1.22.1
 
@@ -10,6 +10,7 @@ require (
 	github.com/joho/godotenv v1.3.0
 	go.elastic.co/apm/module/apmmongo v1.15.0
 	go.mongodb.org/mongo-driver v1.13.0
+	golang.org/x/crypto v0.19.0
 )
 
 require (
@@ -42,7 +43,6 @@ require (
 	github.com/youmark/pkcs8 v0.0.0-20181117223130-1be2e3e5546d // indirect
 	go.elastic.co/apm v1.15.0 // indirect
 	go.elastic.co/fastjson v1.1.0 // indirect
-	golang.org/x/crypto v0.19.0 // indirect
 	golang.org/x/lint v0.0.0-20201208152925-83fdc39ff7b5 // indirect
 	golang.org/x/mod v0.8.0 // indirect
 	golang.org/x/sync v0.1.0 // indirect

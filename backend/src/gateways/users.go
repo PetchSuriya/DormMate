@@ -1,7 +1,7 @@
 package gateways
 
 import (
-	"go-fiber-template/domain/entities"
+	"dormmate-backend/domain/entities"
 
 	"github.com/gofiber/fiber/v2"
 )

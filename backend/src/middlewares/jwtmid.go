@@ -1,8 +1,8 @@
 package middlewares
 
 import (
+	"dormmate-backend/domain/entities"
 	"fmt"
-	"go-fiber-template/domain/entities"
 	"log"
 	"net/http"
 	"os"

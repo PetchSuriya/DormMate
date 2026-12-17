@@ -1,9 +1,9 @@
 package services
 
 import (
-	"go-fiber-template/domain/entities"
-	"go-fiber-template/domain/repositories"
-	"go-fiber-template/httpclient"
+	"dormmate-backend/domain/entities"
+	"dormmate-backend/domain/repositories"
+	"dormmate-backend/httpclient"
 	"time"
 )
 

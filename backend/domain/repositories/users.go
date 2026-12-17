@@ -2,8 +2,8 @@ package repositories
 
 import (
 	"context"
-	. "go-fiber-template/domain/datasources"
-	"go-fiber-template/domain/entities"
+	. "dormmate-backend/domain/datasources"
+	"dormmate-backend/domain/entities"
 	"os"
 
 	fiberlog "github.com/gofiber/fiber/v2/log"

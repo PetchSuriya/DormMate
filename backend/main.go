@@ -1,12 +1,12 @@
 package main
 
 import (
-	"go-fiber-template/configuration"
-	ds "go-fiber-template/domain/datasources"
-	repo "go-fiber-template/domain/repositories"
-	gw "go-fiber-template/src/gateways"
-	"go-fiber-template/src/middlewares"
-	sv "go-fiber-template/src/services"
+	"dormmate-backend/configuration"
+	ds "dormmate-backend/domain/datasources"
+	repo "dormmate-backend/domain/repositories"
+	gw "dormmate-backend/src/gateways"
+	"dormmate-backend/src/middlewares"
+	sv "dormmate-backend/src/services"
 	"log"
 	"os"
 
