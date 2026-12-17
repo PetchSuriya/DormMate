@@ -29,7 +29,7 @@ function Icon({ name }: { name: keyof typeof ICON }) {
 
 const FEATURES: { icon: keyof typeof ICON; title: string; body: string }[] = [
   { icon: 'wrench', title: 'แจ้งซ่อมออนไลน์', body: 'บอกปัญหาในห้องได้ทุกเวลา ไม่ต้องเดินไปที่สำนักงาน' },
-  { icon: 'clock', title: 'ติดตามสถานะ', body: 'รู้ว่าคำร้องรอคิว กำลังซ่อม หรือเสร็จแล้ว' },
+  { icon: 'clock', title: 'ติดตามสถานะ', body: 'รู้ว่าคำร้องรอคิว กำลังดำเนินการ หรือเสร็จแล้ว' },
   { icon: 'cancel', title: 'ยกเลิกได้เอง', body: 'เปลี่ยนใจได้ ตราบที่นิติบุคคลยังไม่รับเรื่อง' },
   { icon: 'note', title: 'หมายเหตุจากนิติ', body: 'นิติบุคคลแจ้งรายละเอียดกลับมาในคำร้องเดียวกัน' },
   { icon: 'user', title: 'ข้อมูลติดต่อ', body: 'แก้เบอร์โทรของคุณ ให้ช่างติดต่อได้ถูกคน' },

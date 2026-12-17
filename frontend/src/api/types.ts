@@ -18,9 +18,9 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 
 export const STATUS_LABEL: Record<RepairStatus, string> = {
   pending: 'รอดำเนินการ',
-  in_progress: 'กำลังซ่อม',
+  in_progress: 'กำลังดำเนินการ',
   done: 'เสร็จแล้ว',
-  cancelled: 'ยกเลิก',
+  cancelled: 'ยกเลิกแล้ว',
 }
 
 export interface User {
