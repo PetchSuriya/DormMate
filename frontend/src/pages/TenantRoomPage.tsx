@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
+import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { contractInfo, formatBaht, getMyRoom, type Room } from '../api/room.ts'
-import type { User } from '../api/types.ts'
 import ContractBox from '../components/ContractBox.tsx'
 import './Room.css'
 
 // ผู้เช่าดูข้อมูลห้อง (ดูอย่างเดียว)
 export default function TenantRoomPage() {
-  const user = useOutletContext<User>()
+  const { user } = useOutletContext<ResidentContext>()
   const [room, setRoom] = useState<Room | null>(null)
   const [error, setError] = useState('')
 

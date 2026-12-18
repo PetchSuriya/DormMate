@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
+import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { listRepairs } from '../api/api.ts'
 import { formatDate, repairNo } from '../api/format.ts'
-import { CATEGORY_LABEL, STATUSES, STATUS_LABEL, type Repair, type RepairStatus, type User } from '../api/types.ts'
+import { CATEGORY_LABEL, STATUSES, STATUS_LABEL, type Repair, type RepairStatus } from '../api/types.ts'
 import './Repairs.css'
 
 type Filter = RepairStatus | 'all'
 
 export default function RepairsPage() {
-  const user = useOutletContext<User>()
+  const { user } = useOutletContext<ResidentContext>()
   const [repairs, setRepairs] = useState<Repair[] | null>(null)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<Filter>('all')

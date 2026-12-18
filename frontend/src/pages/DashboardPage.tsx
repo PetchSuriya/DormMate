@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
+import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { getDashboardSummary } from '../api/api.ts'
 import { PLACEHOLDER } from '../api/placeholder.ts'
 import { findArea, listMyBookings, slotLabel, type Booking } from '../api/booking.ts'
 import { localDate } from '../api/format.ts'
 import { contractInfo, formatBaht, getMyRoom, type Room } from '../api/room.ts'
-import { STATUS_LABEL, type DashboardSummary, type User } from '../api/types.ts'
+import { STATUS_LABEL, type DashboardSummary } from '../api/types.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
 import { ROLE_LABEL } from '../components/ResidentLayout.tsx'
 import './DashboardPage.css'
 
 export default function DashboardPage() {
-  const user = useOutletContext<User>()
+  const { user } = useOutletContext<ResidentContext>()
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [room, setRoom] = useState<Room | null>(null)
   const [bookings, setBookings] = useState<Booking[]>([])

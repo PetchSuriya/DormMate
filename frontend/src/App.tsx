@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes, useNavigate, useOutletContext } from 'react-router-dom'
+import type { ResidentContext } from './components/ResidentLayout.tsx'
 import LandingPage from './pages/LandingPage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import DashboardPage from './pages/DashboardPage.tsx'
@@ -13,7 +14,7 @@ import TenantRoomPage from './pages/TenantRoomPage.tsx'
 import BookingsPage from './pages/BookingsPage.tsx'
 import NewBookingPage from './pages/NewBookingPage.tsx'
 import BookingDetailPage from './pages/BookingDetailPage.tsx'
-import type { User } from './api/types.ts'
+import ProfilePage from './pages/ProfilePage.tsx'
 import { logout } from './api/api.ts'
 
 // หน้าชั่วคราวจนกว่าจะทำหน้าจริง
@@ -48,7 +49,7 @@ function NotYet({ title }: { title: string }) {
 
 // เมนู "ข้อมูลห้อง" ใช้ path เดียว แต่แสดงหน้าตามบทบาท
 function RoomRoute() {
-  const user = useOutletContext<User>()
+  const { user } = useOutletContext<ResidentContext>()
   return user.role === 'owner' ? <OwnerRoomPage /> : <TenantRoomPage />
 }
 
@@ -70,7 +71,7 @@ export default function App() {
           <Route path="/bookings/new" element={<NewBookingPage />} />
           <Route path="/bookings/:id" element={<BookingDetailPage />} />
           <Route path="/parcels" element={<NotYet title="ติดตามพัสดุ" />} />
-          <Route path="/profile" element={<NotYet title="โปรไฟล์" />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="/admin" element={<ComingSoon title="หน้าหลักนิติบุคคล" />} />
         <Route path="*" element={<Navigate to="/" replace />} />

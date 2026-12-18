@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
+import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import {
   AREAS,
   BOOKING_STATUS_LABEL,
@@ -14,7 +15,6 @@ import {
   type Booking,
 } from '../api/booking.ts'
 import { formatDate, localDate } from '../api/format.ts'
-import type { User } from '../api/types.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
 import './Repairs.css'
@@ -23,7 +23,7 @@ import './Booking.css'
 type Field = 'area' | 'date' | 'slot' | 'people'
 
 export default function NewBookingPage() {
-  const user = useOutletContext<User>()
+  const { user } = useOutletContext<ResidentContext>()
   const [params] = useSearchParams()
   const formRef = useRef<HTMLFormElement>(null)
   const [areaId, setAreaId] = useState(() => (findArea(params.get('area') ?? '') ? params.get('area')! : ''))

@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
+import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { BOOKING_STATUS_LABEL, cancelBooking, findArea, getBooking, slotLabel, type Booking } from '../api/booking.ts'
 import { formatDate, formatDateTime } from '../api/format.ts'
-import type { User } from '../api/types.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
 import './Repairs.css'
 import './Booking.css'
 
 export default function BookingDetailPage() {
-  const user = useOutletContext<User>()
+  const { user } = useOutletContext<ResidentContext>()
   const { id = '' } = useParams()
   const [booking, setBooking] = useState<Booking | null>(null)
   const [error, setError] = useState('')

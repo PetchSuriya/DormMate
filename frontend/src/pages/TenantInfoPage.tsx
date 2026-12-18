@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useOutletContext } from 'react-router-dom'
+import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { formatDate } from '../api/format.ts'
 import { contractInfo, formatBaht, getMyRoom, type Room } from '../api/room.ts'
-import type { User } from '../api/types.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
 import './Repairs.css'
@@ -10,7 +10,7 @@ import './Room.css'
 
 // เจ้าของห้องดูข้อมูลผู้เช่า (ดูอย่างเดียว)
 export default function TenantInfoPage() {
-  const user = useOutletContext<User>()
+  const { user } = useOutletContext<ResidentContext>()
   const [room, setRoom] = useState<Room | null>(null)
   const [error, setError] = useState('')
 

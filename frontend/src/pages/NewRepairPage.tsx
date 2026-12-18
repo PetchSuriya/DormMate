@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
+import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { createRepair } from '../api/api.ts'
 import { repairNo } from '../api/format.ts'
-import { CATEGORIES, CATEGORY_LABEL, STATUS_LABEL, type Category, type Repair, type User } from '../api/types.ts'
+import { CATEGORIES, CATEGORY_LABEL, STATUS_LABEL, type Category, type Repair } from '../api/types.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
 import './Repairs.css'
@@ -19,7 +20,7 @@ function validate(category: Category | '', title: string, detail: string) {
 }
 
 export default function NewRepairPage() {
-  const user = useOutletContext<User>()
+  const { user } = useOutletContext<ResidentContext>()
   const [category, setCategory] = useState<Category | ''>('')
   const [title, setTitle] = useState('')
   const [detail, setDetail] = useState('')

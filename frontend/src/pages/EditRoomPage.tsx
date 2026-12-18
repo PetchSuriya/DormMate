@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
+import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { ROOM_STATUS_LABEL, getMyRoom, updateMyRoom, type Room, type RoomStatus } from '../api/room.ts'
-import type { User } from '../api/types.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
 import './Repairs.css'
@@ -23,7 +23,7 @@ function validate(status: RoomStatus, rent: string, start: string, end: string) 
 }
 
 export default function EditRoomPage() {
-  const user = useOutletContext<User>()
+  const { user } = useOutletContext<ResidentContext>()
   const navigate = useNavigate()
   const formRef = useRef<HTMLFormElement>(null)
   const [room, setRoom] = useState<Room | null>(null)

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
+import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import {
   AREAS,
   BOOKING_STATUS_LABEL,
@@ -11,12 +12,11 @@ import {
   type Booking,
 } from '../api/booking.ts'
 import { formatDate } from '../api/format.ts'
-import type { User } from '../api/types.ts'
 import './Repairs.css'
 import './Booking.css'
 
 export default function BookingsPage() {
-  const user = useOutletContext<User>()
+  const { user } = useOutletContext<ResidentContext>()
   const [mine, setMine] = useState<Booking[] | null>(null)
   const [error, setError] = useState('')
 

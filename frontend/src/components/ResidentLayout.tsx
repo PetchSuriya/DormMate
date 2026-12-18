@@ -16,11 +16,14 @@ const MENU = [
   { to: '/profile', label: 'โปรไฟล์', icon: ICON.user },
 ]
 
+// สิ่งที่หน้าลูกได้ผ่าน useOutletContext<ResidentContext>() — setUser ใช้ตอนแก้โปรไฟล์ ให้ sidebar เปลี่ยนตาม
+export type ResidentContext = { user: User; setUser: (u: User) => void }
+
 export const ROLE_LABEL = { owner: 'เจ้าของห้อง', tenant: 'ผู้เช่า', admin: 'นิติบุคคล' } as const
 
 const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches
 
-// โครงร่วมของหน้าลูกบ้าน: เช็ก login, โหลด user, sidebar — หน้าลูกได้ user ผ่าน useOutletContext<User>()
+// โครงร่วมของหน้าลูกบ้าน: เช็ก login, โหลด user, sidebar
 export default function ResidentLayout() {
   const navigate = useNavigate()
   const [user, setUser] = useState<User | null>(null)
@@ -86,7 +89,7 @@ export default function ResidentLayout() {
       </aside>
 
       <main className="db-main">
-        <Outlet context={user} />
+        <Outlet context={{ user, setUser } satisfies ResidentContext} />
       </main>
     </div>
   )
