@@ -33,10 +33,12 @@ func main() {
 	mongodb := ds.NewMongoDB(10)
 
 	userRepo := repo.NewUsersRepository(mongodb)
+	repairRepo := repo.NewRepairsRepository(mongodb)
 
-	sv0 := sv.NewUsersService(userRepo)
+	userService := sv.NewUsersService(userRepo)
+	repairService := sv.NewRepairsService(repairRepo, userRepo)
 
-	gw.NewHTTPGateway(app, sv0)
+	gw.NewHTTPGateway(app, userService, repairService)
 
 	PORT := os.Getenv("PORT")
 

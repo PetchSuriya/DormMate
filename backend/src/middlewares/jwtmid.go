@@ -1,18 +1,20 @@
 package middlewares
 
 import (
-	"dormmate-backend/domain/entities"
-	"fmt"
-	"log"
-	"net/http"
 	"os"
 	"time"
+
+	"dormmate-backend/domain/entities"
+	"dormmate-backend/src/utils"
 
 	jwtware "github.com/gofiber/contrib/jwt"
 	"github.com/gofiber/fiber/v2"
 	"github.com/golang-jwt/jwt/v5"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
+// SetJWtHeaderHandler ใส่ไว้หน้า route ที่ต้อง login (🔒 ใน spec)
+// ไม่มี token / token ผิด / หมดอายุ → 401
 func SetJWtHeaderHandler() fiber.Handler {
 	return jwtware.New(jwtware.Config{
 		SigningKey: jwtware.SigningKey{
@@ -20,72 +22,51 @@ func SetJWtHeaderHandler() fiber.Handler {
 			JWTAlg: jwtware.HS256,
 		},
 		ErrorHandler: func(c *fiber.Ctx, err error) error {
-			return c.Status(fiber.StatusUnauthorized).JSON(entities.ResponseMessage{Message: "Unauthorization Token."})
+			return utils.Error(c, fiber.StatusUnauthorized, "UNAUTHORIZED", "กรุณาเข้าสู่ระบบ")
 		},
 	})
 }
 
-type TokenDetails struct {
-	Token     *string `json:"token"`
-	UserID    string  `json:"user_id"`
-	UID       string  `json:"uid"`
-	ExpiresIn *int64  `json:"exp"`
+// RequireAdmin ใส่ต่อจาก SetJWtHeaderHandler สำหรับ route ที่ admin เท่านั้นเรียกได้ (👑 ใน spec)
+func RequireAdmin() fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		user, ok := GetAuthUser(c)
+		if !ok {
+			return utils.Error(c, fiber.StatusUnauthorized, "UNAUTHORIZED", "กรุณาเข้าสู่ระบบ")
+		}
+		if !user.IsAdmin() {
+			return utils.Error(c, fiber.StatusForbidden, "FORBIDDEN", "เฉพาะนิติบุคคลเท่านั้น")
+		}
+		return c.Next()
+	}
 }
 
-func DecodeJWTToken(ctx *fiber.Ctx) (*TokenDetails, error) {
-
-	td := &TokenDetails{
-		Token: new(string),
+// GetAuthUser อ่าน user_id กับ role ออกจาก token ที่ SetJWtHeaderHandler ตรวจแล้ว
+func GetAuthUser(c *fiber.Ctx) (entities.AuthUser, bool) {
+	token, ok := c.Locals("user").(*jwt.Token)
+	if !ok {
+		return entities.AuthUser{}, false
 	}
-
-	token, status := ctx.Locals("user").(*jwt.Token)
-	if !status {
-		return nil, ctx.Status(http.StatusUnauthorized).SendString("Unauthorization Token.")
-	}
-
 	claims, ok := token.Claims.(jwt.MapClaims)
 	if !ok {
-		return nil, ctx.Status(http.StatusUnauthorized).SendString("Unauthorization Token.")
+		return entities.AuthUser{}, false
 	}
 
-	for key, value := range claims {
-		if key == "user_id" || key == "sub" {
-			td.UserID = value.(string)
-		}
-		if key == "uid" {
-			td.UID = value.(string)
-		}
+	idText, _ := claims["user_id"].(string)
+	role, _ := claims["role"].(string)
+	id, err := primitive.ObjectIDFromHex(idText)
+	if err != nil || role == "" {
+		return entities.AuthUser{}, false
 	}
-	*td.Token = token.Raw
-	return td, nil
+	return entities.AuthUser{ID: id, Role: role}, true
 }
 
-func GenerateJWTToken(userID string, uuID string) (*TokenDetails, error) {
-	now := time.Now().UTC()
-
-	td := &TokenDetails{
-		ExpiresIn: new(int64),
-		Token:     new(string),
+func GenerateJWTToken(userID string, role string) (string, error) {
+	claims := jwt.MapClaims{
+		"user_id": userID,
+		"role":    role,
+		"exp":     time.Now().Add(24 * time.Hour).Unix(),
 	}
-	*td.ExpiresIn = now.Add(time.Hour * 6).Unix()
-	td.UserID = userID
-	td.UID = uuID
-
-	SigningKey := []byte(os.Getenv("JWT_SECRET_KEY"))
-
-	atClaims := make(jwt.MapClaims)
-	atClaims["user_id"] = userID
-	atClaims["uid"] = uuID
-	atClaims["exp"] = time.Now().Add(time.Hour * 6).Unix()
-	atClaims["iat"] = time.Now().Unix()
-	atClaims["nbf"] = time.Now().Unix()
-
-	log.Println("New claims: ", atClaims)
-
-	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, atClaims).SignedString(SigningKey)
-	if err != nil {
-		return nil, fmt.Errorf("create: sign token: %w", err)
-	}
-	*td.Token = token
-	return td, nil
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	return token.SignedString([]byte(os.Getenv("JWT_SECRET_KEY")))
 }

@@ -2,32 +2,69 @@ package gateways
 
 import (
 	"dormmate-backend/domain/entities"
+	"dormmate-backend/src/middlewares"
 
 	"github.com/gofiber/fiber/v2"
 )
 
-func (h *HTTPGateway) GetAllUserData(ctx *fiber.Ctx) error {
-
-	data, err := h.UserService.GetAllUsers()
-	if err != nil {
-		return ctx.Status(fiber.StatusForbidden).JSON(entities.ResponseModel{Message: "cannot get all users data"})
-	}
-	return ctx.Status(fiber.StatusOK).JSON(entities.ResponseModel{Message: "success", Data: data})
+type loginRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }
 
-func (h *HTTPGateway) CreateUser(ctx *fiber.Ctx) error {
+type loginResponse struct {
+	Token string         `json:"token"`
+	User  *entities.User `json:"user"`
+}
 
-	bodyData := entities.UserDataModel{}
-	if err := ctx.BodyParser(&bodyData); err != nil {
-		return ctx.Status(fiber.StatusUnprocessableEntity).JSON(entities.ResponseMessage{Message: "invalid json body"})
+type updateMeRequest struct {
+	Name  string  `json:"name"`
+	Phone *string `json:"phone"` // pointer: ไม่ส่งมา = ไม่แก้เบอร์
+}
+
+// POST /api/auth/login
+func (h *HTTPGateway) Login(c *fiber.Ctx) error {
+	var req loginRequest
+	if err := c.BodyParser(&req); err != nil || req.Email == "" || req.Password == "" {
+		return badRequest(c, "กรุณากรอกอีเมลและรหัสผ่าน")
 	}
 
-	if bodyData.Username == "" || bodyData.Email == "" || bodyData.UserID == "" {
-		return ctx.Status(fiber.StatusUnprocessableEntity).JSON(entities.ResponseMessage{Message: "invalid json body"})
+	token, user, err := h.UserService.Login(req.Email, req.Password)
+	if err != nil {
+		return handleError(c, err)
+	}
+	return c.JSON(loginResponse{Token: token, User: user})
+}
+
+// GET /api/users/me
+func (h *HTTPGateway) GetMe(c *fiber.Ctx) error {
+	actor, ok := middlewares.GetAuthUser(c)
+	if !ok {
+		return unauthorized(c)
 	}
 
-	if err := h.UserService.InsertNewUser(bodyData); err != nil {
-		return ctx.Status(fiber.StatusForbidden).JSON(entities.ResponseModel{Message: "cannot insert new user account."})
+	user, err := h.UserService.GetMe(actor.ID)
+	if err != nil {
+		return handleError(c, err)
 	}
-	return ctx.Status(fiber.StatusOK).JSON(entities.ResponseModel{Message: "success"})
+	return c.JSON(user)
+}
+
+// PUT /api/users/me
+func (h *HTTPGateway) UpdateMe(c *fiber.Ctx) error {
+	actor, ok := middlewares.GetAuthUser(c)
+	if !ok {
+		return unauthorized(c)
+	}
+
+	var req updateMeRequest
+	if err := c.BodyParser(&req); err != nil {
+		return badRequest(c, "รูปแบบข้อมูลไม่ถูกต้อง")
+	}
+
+	user, err := h.UserService.UpdateMe(actor.ID, req.Name, req.Phone)
+	if err != nil {
+		return handleError(c, err)
+	}
+	return c.JSON(user)
 }

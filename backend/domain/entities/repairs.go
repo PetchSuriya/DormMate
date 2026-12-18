@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-type repair struct {
+type Repair struct {
 	ID           primitive.ObjectID     `json:"id" bson:"_id,omitempty"`
 	UserID 		 primitive.ObjectID      `json:"userId" bson:"userId"`
 	ResidentName string    				`json:"residentName" bson:"residentName"`

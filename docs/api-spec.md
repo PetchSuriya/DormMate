@@ -36,7 +36,7 @@ Authorization: Bearer <token>
 |---|---|---|---|
 | owner | `owner@dormmate.test` | `password123` | 305 |
 | tenant | `tenant@dormmate.test` | `password123` | 412 |
-| admin | `admin@dormmate.test` | `password123` | - |
+| admin | `admin@dormmate.test` | `password123` | admin |
 
 ### Roles
 | role | ใคร | สิทธิ์ใน MVP |

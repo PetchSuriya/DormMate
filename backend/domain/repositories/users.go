@@ -2,13 +2,15 @@ package repositories
 
 import (
 	"context"
+	"errors"
+	"os"
+	"time"
+
 	. "dormmate-backend/domain/datasources"
 	"dormmate-backend/domain/entities"
-	"os"
-
-	fiberlog "github.com/gofiber/fiber/v2/log"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -18,9 +20,12 @@ type usersRepository struct {
 	Collection *mongo.Collection
 }
 
+var ErrNotFound = errors.New("not found")
+
 type IUsersRepository interface {
-	InsertUser(data entities.UserDataModel) error
-	FindAll() (*[]entities.UserDataModel, error)
+	FindUserByEmail(email string) (*entities.User, error)
+	FindUserByID(id primitive.ObjectID) (*entities.User, error)
+	UpdateProfile(id primitive.ObjectID, name string, phone *string) (*entities.User, error)
 }
 
 func NewUsersRepository(db *MongoDB) IUsersRepository {
@@ -30,31 +35,45 @@ func NewUsersRepository(db *MongoDB) IUsersRepository {
 	}
 }
 
-func (repo *usersRepository) InsertUser(data entities.UserDataModel) error {
-	if _, err := repo.Collection.InsertOne(repo.Context, data); err != nil {
-		fiberlog.Errorf("Users -> InsertNewUser: %s \n", err)
-		return err
-	}
-	return nil
+func (repo *usersRepository) FindUserByEmail(email string) (*entities.User, error) {
+	return repo.findOne(bson.M{"email": email})
 }
 
-func (repo *usersRepository) FindAll() (*[]entities.UserDataModel, error) {
-	options := options.Find()
-	filter := bson.M{}
-	var users []entities.UserDataModel
+func (repo *usersRepository) FindUserByID(id primitive.ObjectID) (*entities.User, error) {
+	return repo.findOne(bson.M{"_id": id})
+}
 
-	cursor, err := repo.Collection.Find(repo.Context, filter, options)
-	if err != nil {
-		fiberlog.Errorf("Users -> FindAll: %s \n", err)
-		return nil, err
-	}
-	defer cursor.Close(repo.Context)
 
-	err = cursor.All(repo.Context, &users)
-	if err != nil {
-		fiberlog.Errorf("Users -> FindAll: %s \n", err)
-		return nil, err
+func (repo *usersRepository) UpdateProfile(id primitive.ObjectID, name string, phone *string) (*entities.User, error) {
+	set := bson.M{"name": name, "updatedAt": time.Now().UTC()}
+	if phone != nil {
+		set["phone"] = *phone
 	}
 
-	return &users, nil
+	var user entities.User
+	err := repo.Collection.FindOneAndUpdate(
+		repo.Context,
+		bson.M{"_id": id},
+		bson.M{"$set": set},
+		options.FindOneAndUpdate().SetReturnDocument(options.After),
+	).Decode(&user)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (repo *usersRepository) findOne(filter bson.M) (*entities.User, error) {
+	var user entities.User
+	err := repo.Collection.FindOne(repo.Context, filter).Decode(&user)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
