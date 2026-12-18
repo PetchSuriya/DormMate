@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import {
   AREAS,
   BOOKING_STATUS_LABEL,
   findArea,
-  freeSlotsToday,
   listMyBookings,
   openLabel,
   slotLabel,
+  todaySlots,
   type Booking,
 } from '../api/booking.ts'
 import { formatDate } from '../api/format.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
+import Toast from '../components/Toast.tsx'
 import '../components/CategoryIcon.css'
 import './Repairs.css'
 import './Booking.css'
@@ -22,6 +23,17 @@ export default function BookingsPage() {
   const { user } = useOutletContext<ResidentContext>()
   const [mine, setMine] = useState<Booking[] | null>(null)
   const [error, setError] = useState('')
+  const location = useLocation()
+  const navigate = useNavigate()
+  // การจองที่เพิ่งส่งจากหน้าจอง (ส่งมาทาง router state) ใช้แสดงแถบแจ้งเตือนและไฮไลต์แถว
+  const [justBooked] = useState<Booking | null>(() => (location.state as { justBooked?: Booking } | null)?.justBooked ?? null)
+  const [toastOpen, setToastOpen] = useState(justBooked !== null)
+  const closeToast = useCallback(() => setToastOpen(false), [])
+
+  // ล้าง state ออกจากประวัติ กดรีเฟรชแล้วจะได้ไม่ขึ้นแจ้งเตือนซ้ำ
+  useEffect(() => {
+    if (location.state) navigate(location.pathname, { replace: true, state: null })
+  }, [location.state, location.pathname, navigate])
 
   useEffect(() => {
     listMyBookings(user)
@@ -41,19 +53,31 @@ export default function BookingsPage() {
 
       <ul className="bk-areas">
         {AREAS.map((a) => {
-          const free = freeSlotsToday(a)
+          const slots = todaySlots(a)
+          const free = slots.filter((s) => s.state === 'free')
           return (
             <li key={a.id}>
-              <Link to={`/bookings/new?area=${a.id}`} className="db-card bk-area">
-                <h2>{a.name}</h2>
-                <dl className="bk-area-facts">
-                  <div><dt>ชั้น</dt><dd>{a.floor}</dd></div>
-                  <div><dt>สูงสุด</dt><dd>{a.capacity} คน</dd></div>
-                  <div><dt>เปิด</dt><dd>{openLabel(a)}</dd></div>
-                </dl>
-                <p className={free > 0 ? 'bk-free' : 'bk-free is-full'}>
-                  {free > 0 ? `วันนี้ว่าง ${free} ช่วง` : 'วันนี้ไม่มีช่วงว่างแล้ว'}
-                </p>
+              <Link to={`/bookings/new?area=${a.id}`} className={a.image ? 'db-card bk-area has-img' : 'db-card bk-area'}>
+                {a.image && <img className="bk-area-img" src={a.image} alt="" loading="lazy" />}
+                <div className="bk-area-glass">
+                  <h2>{a.name}</h2>
+                  <ul className="bk-area-chips">
+                    <li><Icon d={ICON.room} />ชั้น {a.floor}</li>
+                    <li><Icon d={ICON.user} />{a.capacity} คน</li>
+                    <li><Icon d={ICON.clock} /><span className="sr-only">เปิด </span>{openLabel(a)}</li>
+                  </ul>
+                  <div className="bk-today">
+                    <div className="bk-bar" role="img" aria-label={`วันนี้ว่าง ${free.length} จาก ${slots.length} ช่วง`}>
+                      {slots.map((s) => (
+                        <span key={s.start} className={`bk-bar-seg is-${s.state}`} />
+                      ))}
+                    </div>
+                    <p className={free.length > 0 ? 'bk-next' : 'bk-next is-full'}>
+                      {free.length > 0 ? <span>ว่างถัดไป <strong>{slotLabel(free[0].start)}</strong></span> : 'วันนี้ไม่มีช่วงว่างแล้ว'}
+                      {free.length > 0 && <span className="bk-next-count">ว่าง {free.length} ช่วง</span>}
+                    </p>
+                  </div>
+                </div>
               </Link>
             </li>
           )
@@ -74,7 +98,7 @@ export default function BookingsPage() {
         <ul className="db-card rp-list bk-list">
           {mine.map((b) => (
             <li key={b.id}>
-              <Link to={`/bookings/${b.id}`} className={`rp-row is-${b.status}`}>
+              <Link to={`/bookings/${b.id}`} className={`rp-row is-${b.status}${b.id === justBooked?.id ? ' is-new' : ''}`}>
                 <span className={`cat-icon bk-icon is-${b.status}`} aria-hidden="true"><Icon d={ICON.calendar} /></span>
                 <span className="rp-row-body">
                   <span className="rp-row-title">{findArea(b.areaId)?.name}</span>
@@ -89,6 +113,16 @@ export default function BookingsPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {toastOpen && justBooked && (
+        <Toast onClose={closeToast}>
+          <p><strong>ส่งคำขอจองแล้ว</strong> · {justBooked.no}</p>
+          <p className="ts-sub">
+            {findArea(justBooked.areaId)?.name} {formatDate(justBooked.date)} {slotLabel(justBooked.startHour)} น. นิติบุคคลจะยืนยันภายใน 24 ชั่วโมง{' '}
+            <Link to={`/bookings/${justBooked.id}`}>ดูการจอง</Link>
+          </p>
+        </Toast>
       )}
     </>
   )

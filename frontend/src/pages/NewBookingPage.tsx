@@ -1,9 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
 import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import {
   AREAS,
-  BOOKING_STATUS_LABEL,
   MAX_DAYS_AHEAD,
   SLOT_HOURS,
   createBooking,
@@ -12,7 +11,6 @@ import {
   slotLabel,
   slotStarts,
   takenHours,
-  type Booking,
 } from '../api/booking.ts'
 import { formatDate, localDate } from '../api/format.ts'
 import { Icon } from '../components/Icon.tsx'
@@ -34,7 +32,7 @@ export default function NewBookingPage() {
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [serverError, setServerError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [created, setCreated] = useState<Booking | null>(null)
+  const navigate = useNavigate()
 
   const clear = (...fs: Field[]) => setErrors((e) => { const n = { ...e }; fs.forEach((f) => delete n[f]); return n })
 
@@ -78,31 +76,13 @@ export default function NewBookingPage() {
     }
     setSubmitting(true)
     try {
-      setCreated(await createBooking(user, { areaId, date, startHour: startHour!, people: Number(people), note: note.trim() }))
+      const b = await createBooking(user, { areaId, date, startHour: startHour!, people: Number(people), note: note.trim() })
+      navigate('/bookings', { state: { justBooked: b } })
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'จองไม่สำเร็จ กรุณาลองใหม่')
     } finally {
       setSubmitting(false)
     }
-  }
-
-  if (created) {
-    return (
-      <section className="db-card rp-done" aria-live="polite">
-        <span className="rp-done-mark"><Icon d={ICON.check} /></span>
-        <h1>ส่งคำขอจองแล้ว</h1>
-        <p>
-          เลขที่ {created.no} · <span className="bk-status is-pending">{BOOKING_STATUS_LABEL.pending}</span>
-        </p>
-        <p className="db-muted">
-          {findArea(created.areaId)?.name} · {formatDate(created.date)} · {slotLabel(created.startHour)} — นิติบุคคลจะยืนยันภายใน 24 ชั่วโมง
-        </p>
-        <div className="rp-actions">
-          <Link to={`/bookings/${created.id}`} className="db-btn db-btn-primary">ดูการจอง</Link>
-          <Link to="/bookings" className="db-btn">กลับไปหน้าจอง</Link>
-        </div>
-      </section>
-    )
   }
 
   const err = (f: Field) => errors[f] && <p id={`err-${f}`} className="rp-error">{errors[f]}</p>

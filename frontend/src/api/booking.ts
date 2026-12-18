@@ -20,6 +20,7 @@ export interface Area {
   capacity: number
   openHour: number
   closeHour: number
+  image?: string // รูปพื้นที่ (path ใต้ public/) ไม่มีก็แสดงการ์ดไม่มีรูป
 }
 
 export interface Booking {
@@ -48,10 +49,10 @@ export const SLOT_HOURS = 2
 export const MAX_DAYS_AHEAD = 30
 
 export const AREAS: Area[] = [
-  { id: 'meeting', name: 'ห้องประชุม', floor: 2, capacity: 12, openHour: 8, closeHour: 20 },
-  { id: 'fitness', name: 'ฟิตเนส', floor: 5, capacity: 10, openHour: 6, closeHour: 22 },
-  { id: 'pool', name: 'สระว่ายน้ำ', floor: 6, capacity: 20, openHour: 6, closeHour: 20 },
-  { id: 'hall', name: 'ห้องอเนกประสงค์', floor: 1, capacity: 40, openHour: 8, closeHour: 22 },
+  { id: 'meeting', name: 'ห้องประชุม', floor: 2, capacity: 12, openHour: 8, closeHour: 20, image: '/areas/meeting.jpg' },
+  { id: 'fitness', name: 'ฟิตเนส', floor: 5, capacity: 10, openHour: 6, closeHour: 22, image: '/areas/fitness.jpg' },
+  { id: 'pool', name: 'สระว่ายน้ำ', floor: 6, capacity: 20, openHour: 6, closeHour: 20, image: '/areas/pool.jpg' },
+  { id: 'hall', name: 'ห้องอเนกประสงค์', floor: 1, capacity: 40, openHour: 8, closeHour: 22, image: '/areas/hall.jpg' },
 ]
 
 export const findArea = (id: string) => AREAS.find((a) => a.id === id)
@@ -105,10 +106,13 @@ export function isPast(date: string, startHour: number, now = new Date()) {
   return date < localDate(0) || (date === localDate(0) && startHour <= now.getHours())
 }
 
-export function freeSlotsToday(a: Area) {
+export type SlotState = 'free' | 'taken' | 'past'
+
+// ทุกช่วงของวันนี้พร้อมสถานะ ใช้วาดแถบเวลาบนการ์ดพื้นที่
+export function todaySlots(a: Area): { start: number; state: SlotState }[] {
   const today = localDate(0)
   const taken = takenHours(a.id, today)
-  return slotStarts(a).filter((h) => !taken.has(h) && !isPast(today, h)).length
+  return slotStarts(a).map((h) => ({ start: h, state: isPast(today, h) ? 'past' : taken.has(h) ? 'taken' : 'free' }))
 }
 
 export async function listMyBookings(user: User): Promise<Booking[]> {

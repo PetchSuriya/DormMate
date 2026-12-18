@@ -1,0 +1,26 @@
+.ts {
+  position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px 14px 14px 16px;
+  border-radius: 16px; background: var(--ink); color: #fff;
+  box-shadow: 0 16px 36px -14px rgb(43 48 65 / .6);
+  animation: ts-in .25s ease-out;
+}
+.ts-mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--facade); color: var(--ink); }
+.ts-mark .db-icon { width: 18px; height: 18px; }
+.ts-body { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.ts-body p { margin: 0; }
+.ts-body .ts-sub { color: #c9cedb; font-size: 14px; }
+.db .ts a { color: var(--facade); font-weight: 600; }
+.ts-close { flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #c9cedb; font-size: 22px; line-height: 1; cursor: pointer; }
+.ts-close:hover { background: rgb(255 255 255 / .1); color: #fff; }
+.ts-close:focus-visible, .ts a:focus-visible { outline: 2px solid var(--facade); outline-offset: 2px; }
+
+/* มือถือ: ลอยเหนือปุ่มวงกลม + */
+@media (max-width: 719px) {
+  .db-main:has(.db-fab) .ts { bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 720px) {
+  .ts { left: auto; right: 24px; bottom: 24px; width: 400px; }
+}
+@keyframes ts-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .ts { animation: none; } }
