@@ -52,3 +52,14 @@
 @media (min-width: 1280px) {
   .bk-areas { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* การจองของฉัน: ใช้แถว rp-row จาก Repairs.css สีไอคอนตามสถานะ */
+.bk-icon.is-pending { background: #e6e9f1; color: var(--primary); }
+.bk-icon.is-confirmed { background: #d9f2e2; color: #1e5a37; }
+.bk-icon.is-used { background: var(--sky); color: #1f4f54; }
+.bk-icon.is-rejected { background: var(--danger-bg); color: var(--danger); }
+.bk-icon.is-cancelled { background: #eef0f2; color: var(--ink-soft); }
+.rp-row.is-rejected .cat-icon, .rp-row.is-rejected .rp-row-body { opacity: 0.55; }
+@media (min-width: 720px) {
+  .bk-list .rp-row-side { grid-template-columns: 200px 110px; }
+}

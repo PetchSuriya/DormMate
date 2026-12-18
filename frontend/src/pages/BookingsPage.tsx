@@ -12,6 +12,9 @@ import {
   type Booking,
 } from '../api/booking.ts'
 import { formatDate } from '../api/format.ts'
+import { Icon } from '../components/Icon.tsx'
+import { ICON } from '../components/icons.ts'
+import '../components/CategoryIcon.css'
 import './Repairs.css'
 import './Booking.css'
 
@@ -33,7 +36,7 @@ export default function BookingsPage() {
           <h1>จองพื้นที่ส่วนกลาง</h1>
           <p className="db-muted">เลือกพื้นที่เพื่อจอง</p>
         </div>
-        <Link to="/bookings/new" className="db-btn db-btn-primary">+ จองพื้นที่</Link>
+        <Link to="/bookings/new" className="db-btn db-btn-primary db-fab"><span aria-hidden="true">+</span><span className="db-fab-text">จองพื้นที่</span></Link>
       </header>
 
       <ul className="bk-areas">
@@ -68,34 +71,24 @@ export default function BookingsPage() {
           <p className="db-muted">เลือกพื้นที่ด้านบนเพื่อจองครั้งแรก</p>
         </div>
       ) : (
-        <div className="db-card rp-table-wrap">
-          <table className="rp-table">
-            <thead>
-              <tr>
-                <th scope="col">เลขที่</th>
-                <th scope="col">พื้นที่</th>
-                <th scope="col">วันที่</th>
-                <th scope="col">เวลา</th>
-                <th scope="col">จำนวนคน</th>
-                <th scope="col">สถานะ</th>
-                <th scope="col"><span className="sr-only">ดูรายละเอียด</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {mine.map((b) => (
-                <tr key={b.id}>
-                  <td className="rp-no">{b.no}</td>
-                  <td>{findArea(b.areaId)?.name}</td>
-                  <td>{formatDate(b.date)}</td>
-                  <td>{slotLabel(b.startHour)}</td>
-                  <td>{b.people}</td>
-                  <td><span className={`bk-status is-${b.status}`}>{BOOKING_STATUS_LABEL[b.status]}</span></td>
-                  <td><Link to={`/bookings/${b.id}`} aria-label={`ดูการจอง ${b.no}`}>ดู</Link></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="db-card rp-list bk-list">
+          {mine.map((b) => (
+            <li key={b.id}>
+              <Link to={`/bookings/${b.id}`} className={`rp-row is-${b.status}`}>
+                <span className={`cat-icon bk-icon is-${b.status}`} aria-hidden="true"><Icon d={ICON.calendar} /></span>
+                <span className="rp-row-body">
+                  <span className="rp-row-title">{findArea(b.areaId)?.name}</span>
+                  <span className="rp-row-meta">{b.people} คน · {b.no}</span>
+                </span>
+                <span className="rp-row-side">
+                  <span className="rp-row-date">{formatDate(b.date)} · {slotLabel(b.startHour)} น.</span>
+                  <span><span className={`bk-status is-${b.status}`}>{BOOKING_STATUS_LABEL[b.status]}</span></span>
+                </span>
+                <span className="rp-row-go"><Icon d={ICON.next} /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </>
   )

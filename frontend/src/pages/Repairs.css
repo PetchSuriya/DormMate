@@ -20,11 +20,6 @@ button.db-btn-primary { background: var(--primary); }
 .rp-tab { flex: none; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
 .rp-tab:hover { border-color: var(--focus); }
 .rp-tab[aria-pressed='true'] { border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 600; }
-.rp-table-wrap { padding: 0; overflow-x: auto; }
-.rp-table { width: 100%; min-width: 640px; border-collapse: collapse; }
-.rp-table th { padding: 12px 18px; background: var(--field); color: var(--ink-soft); font-size: 13px; font-weight: 500; text-align: left; }
-.rp-table td { padding: 14px 18px; border-top: 1px solid var(--line); }
-.rp-no { font-weight: 600; white-space: nowrap; }
 .rp-empty { justify-items: start; }
 
 /* ฟอร์ม */
@@ -74,4 +69,29 @@ button.db-btn-primary { background: var(--primary); }
 @media (min-width: 1024px) {
   .rp-detail { grid-template-columns: 1.6fr 1fr; align-items: start; }
 }
-.rp-cat { display: inline-flex; align-items: center; gap: 8px; }
+
+/* รายการคำร้อง: ทั้งแถวกดได้ */
+.db .rp-list { gap: 0; padding: 6px 10px; }
+.rp-list li + li { border-top: 1px solid var(--line); }
+.db .rp-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'icon body go' 'icon side go';
+  align-items: center; column-gap: 14px; row-gap: 6px;
+  padding: 14px 10px; margin: 0 -2px; border-radius: 12px; color: var(--ink); text-decoration: none;
+}
+.rp-row .cat-icon { grid-area: icon; align-self: start; }
+.rp-row-body { grid-area: body; display: grid; gap: 2px; min-width: 0; }
+.rp-row-title { font-weight: 600; overflow-wrap: anywhere; }
+.rp-row-meta, .rp-row-date { color: var(--ink-soft); font-size: 13px; }
+.rp-row-side { grid-area: side; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.rp-row-go { grid-area: go; display: grid; color: var(--ink-soft); }
+.rp-row-go .db-icon { width: 18px; height: 18px; }
+.rp-row:hover { background: var(--field); }
+.rp-row:hover .rp-row-go { color: var(--ink); }
+.rp-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.rp-row.is-cancelled .cat-icon, .rp-row.is-cancelled .rp-row-body { opacity: 0.55; }
+.rp-row.is-cancelled .rp-row-title { text-decoration: line-through; text-decoration-color: var(--line); }
+@media (min-width: 720px) {
+  .db .rp-row { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: 'icon body side go'; }
+  .rp-row .cat-icon { align-self: center; }
+  .rp-row-side { display: grid; grid-template-columns: 130px 150px; }
+}

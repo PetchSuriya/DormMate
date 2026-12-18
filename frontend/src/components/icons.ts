@@ -9,6 +9,7 @@ export const ICON = {
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   back: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
   check: 'M5 12l5 5 9-10',
   bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
   drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',

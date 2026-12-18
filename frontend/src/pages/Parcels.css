@@ -20,3 +20,11 @@
 @media (min-width: 860px) {
   .pc-layout { grid-template-columns: 1.3fr 1fr; }
 }
+
+/* รายการพัสดุ: ใช้แถว rp-row จาก Repairs.css */
+.pc-icon.is-waiting { background: #fff3c9; color: #7a5a00; }
+.pc-icon.is-picked { background: #d9f2e2; color: #1e5a37; }
+.rp-row.is-picked .rp-row-title { font-weight: 500; }
+@media (min-width: 720px) {
+  .pc-list .rp-row-side { grid-template-columns: 200px 80px; }
+}

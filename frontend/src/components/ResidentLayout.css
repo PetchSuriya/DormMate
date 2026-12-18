@@ -48,3 +48,16 @@
   .db-me-name { font-weight: 600; }
   .db-main { padding: 28px 32px 48px; }
 }
+
+/* ปุ่มสร้างหลักของหน้า: บนมือถือกลายเป็นปุ่มวงกลมลอยมุมขวาล่าง */
+.db-fab { gap: 6px; }
+@media (max-width: 719px) {
+  .db-main:has(.db-fab) { padding-bottom: 104px; }
+  .db .db-fab {
+    position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 30;
+    width: 56px; height: 56px; padding: 0; border-radius: 50%;
+    display: grid; place-items: center; font-size: 30px; font-weight: 400; line-height: 1;
+    box-shadow: 0 8px 20px rgb(43 48 65 / 0.28);
+  }
+  .db-fab-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

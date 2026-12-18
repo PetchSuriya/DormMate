@@ -3,6 +3,9 @@ import { Link, useOutletContext } from 'react-router-dom'
 import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { PARCEL_STATUS_LABEL, listMyParcels, parcelNo, type Parcel, type ParcelStatus } from '../api/parcel.ts'
 import { formatDateTime } from '../api/format.ts'
+import { Icon } from '../components/Icon.tsx'
+import { ICON } from '../components/icons.ts'
+import '../components/CategoryIcon.css'
 import './Repairs.css'
 import './Parcels.css'
 
@@ -68,32 +71,24 @@ export default function ParcelsPage() {
           <Link to="/dashboard" className="db-btn">กลับหน้าหลัก</Link>
         </div>
       ) : (
-        <div className="db-card rp-table-wrap">
-          <table className="rp-table">
-            <thead>
-              <tr>
-                <th scope="col">เลขที่</th>
-                <th scope="col">ขนส่ง</th>
-                <th scope="col">เลขพัสดุ</th>
-                <th scope="col">มาถึงเมื่อ</th>
-                <th scope="col">สถานะ</th>
-                <th scope="col"><span className="sr-only">ดูรายละเอียด</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((p) => (
-                <tr key={p.id}>
-                  <td className="rp-no">{parcelNo(p)}</td>
-                  <td>{p.carrier}</td>
-                  <td>{p.tracking}</td>
-                  <td className="db-muted">{formatDateTime(p.arrivedAt)}</td>
-                  <td><span className={`pc-status is-${p.status}`}>{PARCEL_STATUS_LABEL[p.status]}</span></td>
-                  <td><Link to={`/parcels/${p.id}`} aria-label={`ดูพัสดุ ${parcelNo(p)}`}>ดู</Link></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="db-card rp-list pc-list">
+          {shown.map((p) => (
+            <li key={p.id}>
+              <Link to={`/parcels/${p.id}`} className={`rp-row is-${p.status}`}>
+                <span className={`cat-icon pc-icon is-${p.status}`} aria-hidden="true"><Icon d={ICON.parcel} /></span>
+                <span className="rp-row-body">
+                  <span className="rp-row-title">{p.carrier}</span>
+                  <span className="rp-row-meta">{p.tracking} · {parcelNo(p)}</span>
+                </span>
+                <span className="rp-row-side">
+                  <span className="rp-row-date">มาถึง {formatDateTime(p.arrivedAt)}</span>
+                  <span><span className={`pc-status is-${p.status}`}>{PARCEL_STATUS_LABEL[p.status]}</span></span>
+                </span>
+                <span className="rp-row-go"><Icon d={ICON.next} /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </>
   )
