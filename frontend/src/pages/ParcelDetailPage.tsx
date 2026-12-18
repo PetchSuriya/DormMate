@@ -80,7 +80,7 @@ export default function ParcelDetailPage() {
           <h2>ข้อมูลพัสดุ</h2>
           <dl className="rp-facts pc-facts">
             <div><dt>ขนส่ง</dt><dd>{parcel.carrier}</dd></div>
-            <div><dt>เลขพัสดุ</dt><dd>{parcel.tracking}</dd></div>
+            <div><dt>เลขพัสดุ</dt><dd>{parcel.tracking || '—'}</dd></div>
             <div><dt>ห้อง</dt><dd>{parcel.roomNo}</dd></div>
             <div><dt>มาถึงเมื่อ</dt><dd>{formatDateTime(parcel.arrivedAt)}</dd></div>
           </dl>

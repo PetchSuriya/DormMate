@@ -6,7 +6,7 @@ import type { User } from './types.ts'
 export type BookingStatus = 'pending' | 'confirmed' | 'used' | 'rejected' | 'cancelled'
 
 export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
-  pending: 'รอยืนยัน',
+  pending: 'รออนุมัติ',
   confirmed: 'ยืนยันแล้ว',
   used: 'ใช้งานแล้ว',
   rejected: 'ไม่อนุมัติ',
@@ -27,6 +27,8 @@ export interface Booking {
   id: string
   no: string // BK-0001
   userId: string
+  roomNo: string
+  residentName: string
   areaId: string
   date: string // YYYY-MM-DD
   startHour: number // ช่วงละ 2 ชม. เริ่มที่ชั่วโมงนี้
@@ -64,6 +66,17 @@ export const slotStarts = (a: Area) =>
 
 const TENANT_ID = '676e1f2a9b1c4a0012ab34ce'
 const OTHER_ID = 'other-resident'
+const OTHER2_ID = 'other-resident-2'
+const OTHER3_ID = 'other-resident-3'
+const OTHER4_ID = 'other-resident-4'
+// ห้องและชื่อของผู้จองในข้อมูลตัวอย่าง ใช้แสดงในฝั่งแอดมิน
+const RESIDENT: Record<string, Pick<Booking, 'roomNo' | 'residentName'>> = {
+  [TENANT_ID]: { roomNo: '412', residentName: 'สมหญิง รักสงบ' },
+  [OTHER_ID]: { roomNo: '508', residentName: 'ประวิทย์ แสงดี' },
+  [OTHER2_ID]: { roomNo: '217', residentName: 'กานดา ศรีสุข' },
+  [OTHER3_ID]: { roomNo: '603', residentName: 'ธนพล วงศ์ใหญ่' },
+  [OTHER4_ID]: { roomNo: '109', residentName: 'อรอุมา พงษ์ไทย' },
+}
 
 // วันที่อิงวันนี้ ให้ตัวอย่างดูสมจริงทุกวัน; ผู้เช่ามีครบ 5 สถานะ
 let seq = 0
@@ -73,6 +86,7 @@ const seed = (userId: string, areaId: string, dayOffset: number, startHour: numb
     id: 'bk' + seq,
     no: 'BK-' + String(seq).padStart(4, '0'),
     userId,
+    ...RESIDENT[userId],
     areaId,
     date: localDate(dayOffset),
     startHour,
@@ -92,6 +106,13 @@ const bookings: Booking[] = [
   seed(TENANT_ID, 'hall', 3, 18, 'rejected', { people: 30, note: 'งานวันเกิด', rejectReason: 'วันนั้นนิติบุคคลใช้ห้องจัดประชุมใหญ่ประจำปี ขออภัยในความไม่สะดวก' }),
   seed(TENANT_ID, 'fitness', -2, 6, 'cancelled'),
   seed(OTHER_ID, 'pool', 0, 8, 'confirmed', { people: 4 }),
+  seed(OTHER_ID, 'hall', 2, 10, 'pending', { people: 25, note: 'ประชุมผู้ถือหุ้นบริษัท' }),
+  seed(OTHER2_ID, 'meeting', 1, 10, 'pending', { people: 8, note: 'ติวหนังสือ' }),
+  seed(OTHER3_ID, 'meeting', 4, 16, 'confirmed', { people: 8, note: 'ประชุมทีมงาน' }),
+  // ชนกับรายการบน (ห้องประชุม วันเดียวกัน 16:00) — ตัวอย่างให้นิติบุคคลเห็นคำเตือนเวลาชน
+  seed(OTHER4_ID, 'meeting', 4, 16, 'pending', { people: 4, note: 'ขอใช้โปรเจกเตอร์' }),
+  seed(OTHER3_ID, 'pool', 5, 8, 'pending', { people: 3 }),
+  seed(OTHER4_ID, 'hall', -10, 18, 'rejected', { people: 12, note: 'งานเลี้ยงสังสรรค์', rejectReason: 'ช่วงเวลานี้นิติบุคคลใช้จัดประชุมลูกบ้าน' }),
 ]
 
 // ช่วงที่ถูกจองแล้ว = มีการจองที่ยังไม่ยกเลิก/ไม่ถูกปฏิเสธ ในพื้นที่ วัน และเวลาเดียวกัน
@@ -139,6 +160,8 @@ export async function createBooking(user: User, body: CreateBookingBody): Promis
     id: 'bk' + seq,
     no: 'BK-' + String(seq).padStart(4, '0'),
     userId: user.id,
+    roomNo: user.roomNo,
+    residentName: user.name,
     status: 'pending',
     rejectReason: '',
     createdAt: new Date().toISOString(),
@@ -150,7 +173,57 @@ export async function createBooking(user: User, body: CreateBookingBody): Promis
 export async function cancelBooking(user: User, id: string): Promise<Booking> {
   const b = bookings.find((x) => x.id === id && x.userId === user.id)
   if (!b) throw new Error('ไม่พบการจองนี้')
-  if (!holds(b)) throw new Error('ยกเลิกได้เฉพาะการจองที่รอยืนยันหรือยืนยันแล้ว')
+  if (!holds(b)) throw new Error('ยกเลิกได้เฉพาะการจองที่รออนุมัติหรือยืนยันแล้ว')
   b.status = 'cancelled'
   return structuredClone(b)
+}
+
+// ---- ฝั่งแอดมิน ----
+// TODO: รอ backend เพิ่ม endpoint การจองสำหรับนิติบุคคล
+export const pendingBookingCount = () => bookings.filter((b) => b.status === 'pending').length
+
+export async function listAllBookings(): Promise<Booking[]> {
+  return structuredClone(bookings)
+}
+
+// การจองที่ยืนยันแล้วซึ่งทับช่วงเวลาของ b (พื้นที่เดียวกัน วันเดียวกัน เวลาซ้อนกัน)
+export function findConflict(b: Booking, list: Booking[]): Booking | undefined {
+  return list.find(
+    (x) =>
+      x.id !== b.id &&
+      x.status === 'confirmed' &&
+      x.areaId === b.areaId &&
+      x.date === b.date &&
+      x.startHour < b.startHour + SLOT_HOURS &&
+      b.startHour < x.startHour + SLOT_HOURS,
+  )
+}
+
+function pendingById(id: string) {
+  const b = bookings.find((x) => x.id === id)
+  if (!b) throw new Error('ไม่พบการจองนี้')
+  if (b.status !== 'pending') throw new Error(`การจองนี้${BOOKING_STATUS_LABEL[b.status]} เปลี่ยนสถานะจากหน้านี้ไม่ได้`)
+  return b
+}
+
+export async function approveBooking(id: string): Promise<Booking> {
+  const b = pendingById(id)
+  const clash = findConflict(b, bookings)
+  if (clash) throw new Error(`ช่วงเวลานี้ชนกับ ${clash.no} ที่ยืนยันแล้ว`)
+  b.status = 'confirmed'
+  return structuredClone(b)
+}
+
+export async function rejectBooking(id: string, reason: string): Promise<Booking> {
+  const b = pendingById(id)
+  if (!reason.trim()) throw new Error('กรุณาใส่เหตุผล')
+  b.status = 'rejected'
+  b.rejectReason = reason.trim()
+  return structuredClone(b)
+}
+
+export async function listPendingBookings(): Promise<Booking[]> {
+  return structuredClone(bookings.filter((b) => b.status === 'pending')).sort((a, b) =>
+    (a.date + pad(a.startHour)).localeCompare(b.date + pad(b.startHour)),
+  )
 }

@@ -1,0 +1,12 @@
+/* ฝั่งนิติบุคคล: sidebar เขียวอมฟ้าเข้ม (ตระกูลเดียวกับ --focus) ตัวเลขงานค้างสีเหลือง --lamp — โครงอื่นใช้ ResidentLayout.css */
+.is-admin { --admin-side: #1f4547; --admin-hover: #2d5d60; }
+.is-admin .db-side { background: var(--admin-side); }
+.is-admin .db-toggle:hover, .is-admin .db-menu a:hover { background: var(--admin-hover); }
+.is-admin .db-menu a { color: #d5e8e8; }
+.is-admin .db-menu a.active { background: var(--facade); color: var(--admin-side); }
+.is-admin .db-badge, .is-admin .db-menu a.active .db-badge { background: var(--lamp); color: var(--ink); }
+.is-admin .db-me { border-top-color: var(--admin-hover); }
+.is-admin .db-side .db-muted { color: #a6c6c7; }
+
+.ad-side-tag { justify-self: start; align-self: flex-start; margin: 0 0 0 9px !important; padding: 2px 10px; border-radius: 99px; background: rgb(155 217 178 / .16); color: var(--facade); font-size: 13px; font-weight: 600; }
+.is-collapsed .ad-side-tag { display: none; }

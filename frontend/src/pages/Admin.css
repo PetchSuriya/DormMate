@@ -1,0 +1,185 @@
+/* หน้านิติบุคคล — การ์ด/แถวรายการใช้ร่วมกับ Repairs.css และ Booking.css */
+
+/* การ์ดตัวเลข 4 ใบ */
+.ad-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.db .ad-stat { height: 100%; gap: 4px; padding: 18px; color: var(--ink); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.ad-stat:hover { border-color: var(--focus); box-shadow: 0 8px 20px -12px rgb(43 48 65 / .35); }
+.ad-stat:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ad-stat-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 8px; border-radius: 12px; }
+.ad-stat-icon .db-icon { width: 20px; height: 20px; }
+.ad-stat-value { font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ad-stat-value small { font-size: 18px; font-weight: 600; color: var(--ink-soft); }
+.ad-stat-label { color: var(--ink-soft); font-size: 14px; }
+.ad-stat.is-repair .ad-stat-icon { background: #e6e9f1; color: var(--primary); }
+.ad-stat.is-parcel .ad-stat-icon { background: #fff3c9; color: #7a5a00; }
+.ad-stat.is-booking .ad-stat-icon { background: var(--sky); color: #1f4f54; }
+.ad-stat.is-room .ad-stat-icon { background: #d9f2e2; color: #1e5a37; }
+
+/* แถบวัดสัดส่วน (ห้องที่มีผู้อยู่, ยอดอ่านข่าว) */
+.ad-meter { display: block; height: 6px; margin-top: 6px; overflow: hidden; border-radius: 99px; background: var(--field); }
+.ad-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--focus); }
+
+/* แถบเตือนพัสดุค้าง: สีเหลืองชุดเดียวกับแถบพัสดุรอรับฝั่งลูกบ้าน */
+.ad-alert { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 14px; border-left: 5px solid #d9a91a; background: #fff6d9; color: #5c4400; }
+.ad-alert > .db-icon { color: #b38600; }
+.ad-alert p { flex: 1; }
+.db .ad-alert-link { flex: none; color: #7a5a00; font-weight: 600; }
+
+/* สองคอลัมน์: คำร้องล่าสุด | การจองรออนุมัติ + ข่าว */
+.ad-grid, .ad-col { display: grid; gap: 16px; align-items: start; }
+.ad-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.db .ad-panel-head a { font-size: 14px; font-weight: 600; }
+.db .ad-list { padding: 0; margin: 0 -10px; }
+.ad-row-compact { row-gap: 2px; }
+
+.ad-news { display: grid; }
+.ad-news li { display: grid; gap: 4px; padding: 12px 0; }
+.ad-news li + li { border-top: 1px solid var(--line); }
+.ad-news-text { font-weight: 600; }
+.ad-read { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; color: var(--ink-soft); font-size: 13px; }
+.ad-read .ad-meter { margin: 0; }
+
+@media (min-width: 900px) {
+  .ad-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .ad-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+}
+
+/* ---- หน้าคำร้องแจ้งซ่อม (แอดมิน) ---- */
+/* แถบเขียวหลังเปลี่ยนสถานะ */
+.ad-success { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 14px; border-left: 5px solid #3fa86a; background: #dff3e7; color: #1e5a37; font-weight: 600; }
+.ad-success p { flex: 1; }
+.ad-success-close { flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: inherit; font-size: 22px; cursor: pointer; }
+.ad-success-close:hover { background: rgb(30 90 55 / .1); }
+
+/* ตาราง | แผงรายละเอียด — จอแคบ แผงขึ้นก่อนตาราง */
+.ad-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.ad-split.has-panel .ad-detail { order: -1; }
+.ad-split:not(.has-panel) .ad-detail { display: none; }
+/* relative: ข้อความ sr-only (absolute) ในตารางจะได้ไม่หลุดออกไปดันหน้ากว้างบนมือถือ */
+.ad-table-wrap { position: relative; padding: 0; overflow-x: auto; }
+.ad-table-empty { padding: 20px; }
+.ad-table { width: 100%; min-width: 620px; border-collapse: collapse; }
+.ad-table th { padding: 12px 16px; background: var(--field); color: var(--ink-soft); font-size: 13px; font-weight: 500; text-align: left; white-space: nowrap; }
+.ad-table td { padding: 12px 16px; border-top: 1px solid var(--line); }
+.ad-table tbody tr { cursor: pointer; }
+.ad-table tbody tr:hover { background: #f6fafa; }
+.ad-table tbody tr.is-selected { background: #e3f1f3; box-shadow: inset 4px 0 0 var(--focus); }
+.db .ad-no { font-weight: 700; white-space: nowrap; }
+.ad-room { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ad-subject { display: inline-flex; align-items: center; gap: 8px; }
+
+/* แผงรายละเอียด */
+.ad-detail { gap: 16px; }
+.ad-detail .rp-status-lg { justify-self: start; }
+.ad-detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ad-detail-head h2 { font-size: 20px; }
+.db .ad-detail-close { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; color: var(--ink-soft); font-size: 24px; text-decoration: none; }
+.ad-detail-close:hover { background: var(--field); color: var(--ink); }
+.ad-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--field); }
+.ad-facts dt { color: var(--ink-soft); font-size: 13px; }
+.ad-facts dd { margin: 0; font-weight: 600; }
+.ad-symptom, .ad-note-sent { display: grid; gap: 6px; }
+.db .ad-detail h3 { margin: 0; font-size: 15px; }
+.ad-symptom p:not(.db-muted) { white-space: pre-line; }
+.ad-note-sent { padding: 12px 14px; border-radius: 12px; border-left: 4px solid var(--focus); background: #eef6f7; }
+.ad-advance { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ad-count { justify-self: end; font-size: 12px; }
+.ad-advance-btn { justify-content: center; min-height: 48px; }
+.ad-closed { padding: 12px 14px; border-radius: 12px; background: var(--field); color: var(--ink-soft); }
+
+@media (min-width: 1200px) {
+  .ad-split.has-panel { grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); }
+  .ad-split.has-panel .ad-detail { order: 0; position: sticky; top: 24px; }
+  .ad-split:not(.has-panel) { grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); }
+  .ad-split:not(.has-panel) .ad-detail { display: grid; position: sticky; top: 24px; }
+}
+
+/* ---- หน้าพัสดุ (แอดมิน) ---- */
+.ad-parcels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.ad-pform { gap: 16px; }
+.rp-field select { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: var(--radius-field); background: var(--surface); color: var(--ink); font: inherit; }
+.rp-field select:focus-visible, .ad-search input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.rp-field select[aria-invalid='true'], .rp-field input[aria-invalid='true'] { border-color: var(--danger); }
+.ad-room-check { min-height: 22px; font-size: 14px; }
+.ad-room-check span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.ad-room-check .is-ok { color: #1e5a37; }
+.ad-room-check .is-ok .db-icon { width: 16px; height: 16px; }
+.ad-room-check .is-bad { color: var(--danger); }
+.ad-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ad-type { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.ad-type:has(input:checked) { border-color: var(--focus); background: var(--sky); font-weight: 600; }
+.ad-type:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ad-type input { accent-color: var(--focus); }
+
+.ad-plist { display: grid; gap: 12px; min-width: 0; }
+.ad-plist-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.ad-plist-bar .rp-tabs { margin: 0; }
+.ad-search input { width: 180px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--surface); font: inherit; }
+.ad-cell-sub { display: block; color: var(--ink-soft); font-size: 13px; }
+td.ad-overdue { color: var(--danger); font-weight: 600; }
+td.ad-overdue .ad-cell-sub { color: var(--danger); }
+.ad-table tr.is-new { background: #e3f1f3; box-shadow: inset 4px 0 0 var(--focus); }
+.ad-pick-btn { min-height: 36px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+.ad-parcels .ad-table tbody tr { cursor: default; }
+
+/* กล่องยืนยันการรับ */
+.ad-dialog { width: min(440px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 18px; color: var(--ink); box-shadow: 0 24px 60px -20px rgb(43 48 65 / .5); }
+.ad-dialog::backdrop { background: rgb(43 48 65 / .45); }
+.ad-dialog form { display: grid; gap: 16px; }
+.ad-dialog h2 { margin: 0; font-size: 20px; }
+.ad-dialog p { margin: 0; }
+.rp-field input.ad-code { font-size: 28px; font-weight: 700; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; }
+.ad-demo { padding: 10px 14px; border-radius: 12px; border: 1.5px dashed #b4bac6; background: #f1f2f5; color: var(--ink-soft); font-size: 14px; }
+.ad-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+@media (min-width: 1200px) {
+  .ad-parcels { grid-template-columns: 360px minmax(0, 1fr); }
+  .ad-pform { position: sticky; top: 24px; }
+}
+
+/* ---- หน้าการจองพื้นที่ (แอดมิน) ---- */
+/* การ์ดพื้นที่ = ปุ่มกรอง กดซ้ำเพื่อยกเลิก */
+.ad-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.db .ad-area { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 12px; border: 1.5px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.ad-area:hover { border-color: var(--focus); }
+.ad-area:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ad-area[aria-pressed='true'] { border-color: var(--focus); background: #eef7f8; box-shadow: inset 0 0 0 1.5px var(--focus); }
+.ad-area-body { display: grid; gap: 2px; }
+.ad-area-name { font-weight: 700; }
+.ad-area-today { display: flex; align-items: baseline; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 13px; }
+.ad-area-today strong { color: var(--ink); font-size: 20px; font-variant-numeric: tabular-nums; }
+
+.ad-nowrap { white-space: nowrap; }
+.ad-btable { min-width: 700px; }
+.ad-btable th, .ad-btable td { padding-left: 12px; padding-right: 12px; }
+.ad-actions { display: flex; gap: 6px; }
+.db .ad-btn-danger { border-color: var(--danger); color: var(--danger) !important; background: var(--surface); }
+.db .ad-btn-danger:hover { background: var(--danger-bg); }
+.db .ad-btn-danger-solid { border-color: var(--danger); background: var(--danger); color: #fff !important; }
+.db-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* เวลาชนกับการจองที่ยืนยันแล้ว — โทนเหลืองเดียวกับแถบเตือนพัสดุค้าง */
+.ad-clash { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: #7a5a00; font-size: 13px; font-weight: 600; }
+.ad-clash .db-icon { flex: none; width: 16px; height: 16px; color: #b38600; }
+.ad-clash.is-box { align-items: flex-start; margin: 0; padding: 10px 14px; border-radius: 12px; border-left: 4px solid #d9a91a; background: #fff6d9; font-size: 14px; }
+.ad-clash.is-box .db-icon { margin-top: 3px; }
+
+.ad-decide { grid-template-columns: 1fr 1fr; }
+.ad-note-sent.is-reject { border-left-color: var(--danger); background: var(--danger-bg); }
+.ad-reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.ad-reason { min-height: 36px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.ad-reason:hover { border-color: var(--focus); }
+.ad-reason[aria-pressed='true'] { border-color: var(--focus); background: var(--sky); font-weight: 600; }
+.ad-reason:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* มือถือ: แผงรายละเอียดอยู่ใต้ตาราง (ต่างจากหน้าคำร้อง) */
+.ad-bookings.has-panel .ad-detail { order: 0; }
+
+@media (min-width: 1200px) {
+  .ad-bookings.ad-split { grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); }
+}
+@media (min-width: 900px) {
+  .ad-areas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

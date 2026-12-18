@@ -78,7 +78,7 @@ export default function ParcelsPage() {
                 <span className={`cat-icon pc-icon is-${p.status}`} aria-hidden="true"><Icon d={ICON.parcel} /></span>
                 <span className="rp-row-body">
                   <span className="rp-row-title">{p.carrier}</span>
-                  <span className="rp-row-meta">{p.tracking} · {parcelNo(p)}</span>
+                  <span className="rp-row-meta">{p.tracking ? `${p.tracking} · ` : ''}{parcelNo(p)}</span>
                 </span>
                 <span className="rp-row-side">
                   <span className="rp-row-date">มาถึง {formatDateTime(p.arrivedAt)}</span>
