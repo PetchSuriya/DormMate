@@ -3,6 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { getDashboardSummary } from '../api/api.ts'
 import { PLACEHOLDER } from '../api/placeholder.ts'
+import { waitingCount } from '../api/parcel.ts'
 import { findArea, listMyBookings, slotLabel, type Booking } from '../api/booking.ts'
 import { localDate } from '../api/format.ts'
 import { contractInfo, formatBaht, getMyRoom, type Room } from '../api/room.ts'
@@ -33,6 +34,7 @@ export default function DashboardPage() {
   if (error) return <p role="alert">{error}</p>
   if (!summary || !room) return <p>กำลังโหลด…</p>
 
+  const parcelsWaiting = waitingCount(user)
   const unread = PLACEHOLDER.notifications.filter((n) => n.unread).length
   const recent = summary.recentRepairs.filter((r) => r.status === 'pending' || r.status === 'in_progress').slice(0, 3)
 
@@ -52,9 +54,9 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      {PLACEHOLDER.parcelsWaiting > 0 && (
+      {parcelsWaiting > 0 && (
         <div className="db-alert" role="status">
-          <span>พัสดุมาถึงแล้ว {PLACEHOLDER.parcelsWaiting} ชิ้น รับได้ที่สำนักงานนิติบุคคล</span>
+          <span>พัสดุมาถึงแล้ว {parcelsWaiting} ชิ้น รับได้ที่สำนักงานนิติบุคคล</span>
           <Link to="/parcels">ดูพัสดุ</Link>
         </div>
       )}

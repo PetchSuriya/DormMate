@@ -15,6 +15,8 @@ import BookingsPage from './pages/BookingsPage.tsx'
 import NewBookingPage from './pages/NewBookingPage.tsx'
 import BookingDetailPage from './pages/BookingDetailPage.tsx'
 import ProfilePage from './pages/ProfilePage.tsx'
+import ParcelsPage from './pages/ParcelsPage.tsx'
+import ParcelDetailPage from './pages/ParcelDetailPage.tsx'
 import { logout } from './api/api.ts'
 
 // หน้าชั่วคราวจนกว่าจะทำหน้าจริง
@@ -34,16 +36,6 @@ function ComingSoon({ title }: { title: string }) {
         ออกจากระบบ
       </button>
     </main>
-  )
-}
-
-// หน้าลูกบ้านที่ยังไม่ทำ (อยู่ใน sidebar แล้ว)
-function NotYet({ title }: { title: string }) {
-  return (
-    <>
-      <h1>{title}</h1>
-      <p className="db-muted">หน้านี้ยังไม่ได้ทำ</p>
-    </>
   )
 }
 
@@ -70,7 +62,8 @@ export default function App() {
           <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/bookings/new" element={<NewBookingPage />} />
           <Route path="/bookings/:id" element={<BookingDetailPage />} />
-          <Route path="/parcels" element={<NotYet title="ติดตามพัสดุ" />} />
+          <Route path="/parcels" element={<ParcelsPage />} />
+          <Route path="/parcels/:id" element={<ParcelDetailPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="/admin" element={<ComingSoon title="หน้าหลักนิติบุคคล" />} />

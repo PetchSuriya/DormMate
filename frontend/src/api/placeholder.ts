@@ -1,6 +1,5 @@
 // TODO: ยังไม่มีใน api-spec — ข้อมูลตัวอย่าง รอ backend เพิ่ม endpoint
 export const PLACEHOLDER = {
-  parcelsWaiting: 1,
   news: [
     { id: 'n1', tag: 'ด่วน · น้ำ/ไฟดับ', urgent: true, text: 'งดจ่ายน้ำ 20 ธ.ค. 09:00–15:00 น.' },
     { id: 'n2', tag: 'ซ่อมบำรุง', urgent: false, text: 'ปิดสระว่ายน้ำ 23–25 ธ.ค.' },

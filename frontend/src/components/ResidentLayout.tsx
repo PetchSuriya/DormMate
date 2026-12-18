@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { getMe, getToken, logout } from '../api/api.ts'
-import { PLACEHOLDER } from '../api/placeholder.ts'
+import { waitingCount } from '../api/parcel.ts'
 import type { User } from '../api/types.ts'
 import { Icon } from './Icon.tsx'
 import { ICON } from './icons.ts'
@@ -12,7 +12,7 @@ const MENU = [
   { to: '/room', label: 'ข้อมูลห้อง', icon: ICON.room },
   { to: '/repairs', label: 'แจ้งซ่อม', icon: ICON.repair },
   { to: '/bookings', label: 'จองพื้นที่ส่วนกลาง', icon: ICON.calendar },
-  { to: '/parcels', label: 'ติดตามพัสดุ', icon: ICON.parcel, badge: PLACEHOLDER.parcelsWaiting },
+  { to: '/parcels', label: 'ติดตามพัสดุ', icon: ICON.parcel, badge: true },
   { to: '/profile', label: 'โปรไฟล์', icon: ICON.user },
 ]
 
@@ -26,6 +26,7 @@ const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches
 // โครงร่วมของหน้าลูกบ้าน: เช็ก login, โหลด user, sidebar
 export default function ResidentLayout() {
   const navigate = useNavigate()
+  useLocation() // render ใหม่ทุกครั้งที่เปลี่ยนหน้า ให้ตัวเลขพัสดุรอรับใน sidebar ตรงล่าสุด
   const [user, setUser] = useState<User | null>(null)
   const [error, setError] = useState('')
   // คอมเปิดไว้ก่อน มือถือปิดไว้ก่อน
@@ -45,6 +46,8 @@ export default function ResidentLayout() {
   if (!hasToken) return <Navigate to="/login" replace />
   if (error) return <p className="db-state" role="alert">{error}</p>
   if (!user) return <p className="db-state">กำลังโหลด…</p>
+
+  const waiting = waitingCount(user)
 
   function handleLogout() {
     logout()
@@ -75,7 +78,7 @@ export default function ResidentLayout() {
                 <NavLink to={m.to} title={m.label} onClick={() => !isDesktop() && setMenuOpen(false)}>
                   <Icon d={m.icon} />
                   <span className="db-label">{m.label}</span>
-                  {m.badge ? <span className="db-badge" aria-label={`${m.badge} ชิ้นรอรับ`}>{m.badge}</span> : null}
+                  {m.badge && waiting > 0 ? <span className="db-badge" aria-label={`${waiting} ชิ้นรอรับ`}>{waiting}</span> : null}
                 </NavLink>
               </li>
             ))}
