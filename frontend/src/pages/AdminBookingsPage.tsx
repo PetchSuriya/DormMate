@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
-import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import type { AdminContext } from '../components/AdminLayout.tsx'
 import {
   AREAS,
@@ -39,9 +39,11 @@ export default function AdminBookingsPage() {
   const navigate = useNavigate()
   const [bookings, setBookings] = useState<Booking[] | null>(null)
   const [error, setError] = useState('')
-  const [filter, setFilter] = useState<Filter>('pending')
+  const [params] = useSearchParams()
+  // มาจากแผงห้องในหน้าลูกบ้าน (?room=412): ดูทุกสถานะของห้องนั้น
+  const [filter, setFilter] = useState<Filter>(params.get('room') ? 'all' : 'pending')
   const [area, setArea] = useState('')
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(params.get('room') ?? '')
   const [notice, setNotice] = useState('')
   const panelRef = useRef<HTMLElement>(null)
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import {
   CARRIERS,
   OVERDUE_DAYS,
@@ -37,7 +37,9 @@ export default function AdminParcelsPage() {
   const [parcels, setParcels] = useState<Parcel[] | null>(null)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<Filter>('waiting')
-  const [search, setSearch] = useState('')
+  const [params] = useSearchParams()
+  // มาจากแผงห้องในหน้าลูกบ้าน: ?room=412
+  const [search, setSearch] = useState(params.get('room') ?? '')
   const [notice, setNotice] = useState('')
   const [newId, setNewId] = useState('')
 

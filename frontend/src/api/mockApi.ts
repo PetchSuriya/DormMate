@@ -19,6 +19,12 @@ const DELAY_MS = 300
 const users: MockUser[] = structuredClone(seed.users)
 const repairs: Repair[] = structuredClone(seed.repairs)
 
+// นิติบุคคลเปลี่ยนเลขห้อง (เรียกจาก room.ts): บัญชีและคำร้องของห้องย้ายไปเลขใหม่
+export function renameRoomInMock(oldNo: string, newNo: string) {
+  for (const u of users) if (u.roomNo === oldNo) u.roomNo = newNo
+  for (const r of repairs) if (r.roomNo === oldNo) r.roomNo = newNo
+}
+
 // ห้ามข้ามขั้น: pending → done ตรง ๆ ไม่ได้
 const NEXT_STATUS: Record<RepairStatus, RepairStatus[]> = {
   pending: ['in_progress', 'cancelled'],

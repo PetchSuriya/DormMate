@@ -1,5 +1,7 @@
 // TODO: ประกาศข่าวยังไม่มีใน api-spec — เก็บในหน่วยความจำ (รีเฟรชแล้วหาย) รอ backend เพิ่ม endpoint
-import { findResident } from './residents.ts'
+import { FLOORS, occupiedRoomsOnFloors, roomExists } from './room.ts'
+
+export { FLOORS }
 
 export type NewsStatus = 'published' | 'scheduled' | 'draft'
 export type NewsCategory = 'maintenance' | 'event' | 'rule' | 'general'
@@ -22,9 +24,6 @@ export const BODY_MAX = 1000
 export const PIN_MAX = 3
 export const IMAGE_MAX_BYTES = 5 * 1024 * 1024
 
-// shortcut: ตึกตัวอย่าง 6 ชั้น มีผู้อยู่ชั้นละ 8 ห้อง (รวม 48 ตรงกับการ์ดห้องที่มีผู้อยู่) — ต่อ backend แล้วนับจากทะเบียนห้องจริง
-export const FLOORS = [1, 2, 3, 4, 5, 6]
-const OCCUPIED_PER_FLOOR = 8
 export const floorOf = (roomNo: string) => Math.floor(Number(roomNo) / 100)
 
 export interface News {
@@ -50,8 +49,9 @@ export type NewsInput = Pick<News, 'title' | 'body' | 'category' | 'audience' | 
 }
 
 export function audienceCount(a: Audience) {
-  if (a.kind === 'all') return FLOORS.length * OCCUPIED_PER_FLOOR
-  if (a.kind === 'floors') return a.floors.length * OCCUPIED_PER_FLOOR
+  // นับห้องที่มีผู้อยู่จากทะเบียนห้อง
+  if (a.kind === 'all') return occupiedRoomsOnFloors([])
+  if (a.kind === 'floors') return a.floors.length ? occupiedRoomsOnFloors(a.floors) : 0
   return a.rooms.length
 }
 
@@ -66,7 +66,7 @@ const seesNews = (a: Audience, roomNo: string) =>
 
 // แยกเลขห้องจากช่องที่พิมพ์ คั่นด้วยจุลภาคหรือช่องว่าง
 export const parseRooms = (text: string) => [...new Set(text.split(/[\s,]+/).filter(Boolean))]
-export const unknownRoom = (rooms: string[]) => rooms.find((r) => !/^\d{3}$/.test(r) || !findResident(r))
+export const unknownRoom = (rooms: string[]) => rooms.find((r) => !/^\d{3}$/.test(r) || !roomExists(r))
 
 // ข้อผิดพลาดของแต่ละช่อง — ฉบับร่างตรวจแค่หัวข้อ
 export type NewsField = 'title' | 'category' | 'body' | 'audience' | 'publishAt' | 'pinned'

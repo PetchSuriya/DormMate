@@ -36,8 +36,8 @@ const parcels: Parcel[] = [
   { id: 'p1', roomNo: '412', carrier: 'J&T Express', type: 'large', tracking: '820193847561', arrivedAt: ago(12, 10), status: 'picked', pickupCode: '9037', pickedAt: ago(12, 19) },
   // ห้องอื่น ใช้ในฝั่งแอดมิน — p7, p8 ค้างเกิน 14 วัน
   { id: 'p5', roomNo: '508', carrier: 'Shopee Express', type: 'bag', tracking: 'SPXTH0387126549', arrivedAt: ago(1, 16), status: 'waiting', pickupCode: '3318' },
-  { id: 'p6', roomNo: '217', carrier: 'Kerry Express', type: 'small', tracking: 'KEX5520394817', arrivedAt: ago(4, 11), status: 'waiting', pickupCode: '6702' },
-  { id: 'p7', roomNo: '603', carrier: 'ไปรษณีย์ไทย', type: 'document', tracking: 'EK993028174TH', arrivedAt: ago(16, 10), status: 'waiting', pickupCode: '2245' },
+  { id: 'p6', roomNo: '207', carrier: 'Kerry Express', type: 'small', tracking: 'KEX5520394817', arrivedAt: ago(4, 11), status: 'waiting', pickupCode: '6702' },
+  { id: 'p7', roomNo: '511', carrier: 'ไปรษณีย์ไทย', type: 'document', tracking: 'EK993028174TH', arrivedAt: ago(16, 10), status: 'waiting', pickupCode: '2245' },
   { id: 'p8', roomNo: '109', carrier: 'Flash Express', type: 'large', tracking: 'TH0729384615B', arrivedAt: ago(21, 13), status: 'waiting', pickupCode: '8091' },
 ]
 
@@ -113,4 +113,9 @@ export async function confirmPickup(id: string, code: string): Promise<Parcel> {
   p.status = 'picked'
   p.pickedAt = new Date().toISOString()
   return { ...p }
+}
+
+// นิติบุคคลเปลี่ยนเลขห้อง: พัสดุของห้องย้ายไปเลขใหม่
+export function renameParcelRoom(oldNo: string, newNo: string) {
+  for (const p of parcels) if (p.roomNo === oldNo) p.roomNo = newNo
 }

@@ -73,8 +73,8 @@ const OTHER4_ID = 'other-resident-4'
 const RESIDENT: Record<string, Pick<Booking, 'roomNo' | 'residentName'>> = {
   [TENANT_ID]: { roomNo: '412', residentName: 'สมหญิง รักสงบ' },
   [OTHER_ID]: { roomNo: '508', residentName: 'ประวิทย์ แสงดี' },
-  [OTHER2_ID]: { roomNo: '217', residentName: 'กานดา ศรีสุข' },
-  [OTHER3_ID]: { roomNo: '603', residentName: 'ธนพล วงศ์ใหญ่' },
+  [OTHER2_ID]: { roomNo: '207', residentName: 'กานดา ศรีสุข' },
+  [OTHER3_ID]: { roomNo: '511', residentName: 'ธนพล วงศ์ใหญ่' },
   [OTHER4_ID]: { roomNo: '109', residentName: 'อรอุมา พงษ์ไทย' },
 }
 
@@ -222,8 +222,20 @@ export async function rejectBooking(id: string, reason: string): Promise<Booking
   return structuredClone(b)
 }
 
+// ย้ายผู้เช่าออก: การจองที่ยังมีผล (รออนุมัติ / ยืนยันแล้ว) ของห้องนี้ถูกยกเลิก คืนจำนวนที่ยกเลิก
+export async function cancelActiveBookings(roomNo: string): Promise<number> {
+  const active = bookings.filter((b) => b.roomNo === roomNo && holds(b) && b.date >= localDate(0))
+  for (const b of active) b.status = 'cancelled'
+  return active.length
+}
+
 export async function listPendingBookings(): Promise<Booking[]> {
   return structuredClone(bookings.filter((b) => b.status === 'pending')).sort((a, b) =>
     (a.date + pad(a.startHour)).localeCompare(b.date + pad(b.startHour)),
   )
+}
+
+// นิติบุคคลเปลี่ยนเลขห้อง: การจองของห้องย้ายไปเลขใหม่
+export function renameBookingRoom(oldNo: string, newNo: string) {
+  for (const b of bookings) if (b.roomNo === oldNo) b.roomNo = newNo
 }

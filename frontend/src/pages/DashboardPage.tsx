@@ -106,7 +106,7 @@ export default function DashboardPage() {
               <dl className="db-facts">
                 <div><dt>ชั้น / ขนาด</dt><dd>{room.floor} · {room.size} ตร.ม.</dd></div>
                 <div><dt>ค่าเช่า</dt><dd>{formatBaht(room.rent)}</dd></div>
-                <div><dt>เจ้าของห้อง</dt><dd>{user.role === 'owner' ? 'คุณ (เจ้าของห้อง)' : room.owner.name}</dd></div>
+                <div><dt>เจ้าของห้อง</dt><dd>{user.role === 'owner' ? 'คุณ (เจ้าของห้อง)' : (room.owner?.name ?? '–')}</dd></div>
               </dl>
             </div>
             <FloorTower floor={room.floor} />

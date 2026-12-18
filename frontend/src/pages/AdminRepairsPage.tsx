@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import type { AdminContext } from '../components/AdminLayout.tsx'
 import { listRepairs, updateRepairStatus } from '../api/api.ts'
 import { formatDate, formatDateTime, repairNo } from '../api/format.ts'
@@ -37,7 +37,10 @@ export default function AdminRepairsPage() {
   const navigate = useNavigate()
   const [repairs, setRepairs] = useState<Repair[] | null>(null)
   const [error, setError] = useState('')
+  const [params] = useSearchParams()
   const [filter, setFilter] = useState<Filter>('all')
+  // มาจากแผงห้องในหน้าลูกบ้าน (?room=412) — เก็บใน state เพราะกดแถวแล้ว URL เปลี่ยน
+  const [room, setRoom] = useState(params.get('room') ?? '')
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -58,8 +61,9 @@ export default function AdminRepairsPage() {
     if (id && !window.matchMedia('(min-width: 1200px)').matches) panelRef.current?.scrollIntoView({ block: 'start' })
   }, [id])
 
-  const count = (f: Filter) => (repairs ?? []).filter((r) => f === 'all' || r.status === f).length
-  const shown = (repairs ?? []).filter((r) => filter === 'all' || r.status === filter)
+  const inRoom = (repairs ?? []).filter((r) => !room || r.roomNo === room)
+  const count = (f: Filter) => inRoom.filter((r) => f === 'all' || r.status === f).length
+  const shown = inRoom.filter((r) => filter === 'all' || r.status === filter)
   const selected = repairs?.find((r) => r.id === id) ?? null
   const next = selected ? NEXT[selected.status] : undefined
 
@@ -97,6 +101,13 @@ export default function AdminRepairsPage() {
           <p>{done}</p>
           <button type="button" className="ad-success-close" aria-label="ปิดข้อความ" onClick={() => setDone('')}>×</button>
         </div>
+      )}
+
+      {room && (
+        <p className="ad-room-filter">
+          เฉพาะห้อง <strong>{room}</strong>
+          <button type="button" className="ad-success-close" aria-label={`เลิกกรองห้อง ${room}`} onClick={() => setRoom('')}>×</button>
+        </p>
       )}
 
       <div className="rp-tabs" role="group" aria-label="กรองตามสถานะ">

@@ -4,7 +4,7 @@ import { getDashboardSummary } from '../api/api.ts'
 import { BOOKING_STATUS_LABEL, findArea, listPendingBookings, slotLabel, type Booking } from '../api/booking.ts'
 import { formatDate, repairNo } from '../api/format.ts'
 import { OVERDUE_DAYS, daysWaiting, listAllParcels, type Parcel } from '../api/parcel.ts'
-import { PLACEHOLDER } from '../api/placeholder.ts'
+import { occupancy } from '../api/room.ts'
 import { NEWS_CATEGORY_LABEL, audienceCount, listNews, type News } from '../api/news.ts'
 import { CATEGORY_LABEL, STATUS_LABEL, type DashboardSummary } from '../api/types.ts'
 import CategoryIcon from '../components/CategoryIcon.tsx'
@@ -40,7 +40,7 @@ export default function AdminDashboardPage() {
 
   const waiting = parcels.filter((p) => p.status === 'waiting')
   const overdue = waiting.filter((p) => daysWaiting(p) > OVERDUE_DAYS)
-  const { occupied, total } = PLACEHOLDER.occupancy
+  const { occupied, total } = occupancy()
 
   const stats = [
     { to: '/admin/repairs', icon: ICON.repair, value: summary.repairs.pending, label: 'คำร้องรอดำเนินการ', tone: 'repair' },

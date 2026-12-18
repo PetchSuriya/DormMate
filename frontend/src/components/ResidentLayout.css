@@ -25,7 +25,7 @@
 .db-side .db-muted { color: #aab1c3; }
 .db-logout { margin-top: 10px; width: 100%; min-height: 40px; border: 1px solid #f08a93; border-radius: 10px; background: transparent; color: #f6a3aa; font: inherit; cursor: pointer; }
 
-.is-collapsed nav, .is-collapsed .db-me { display: none; }
+.is-collapsed .db-side nav, .is-collapsed .db-me { display: none; }
 
 /* เนื้อหาทุกหน้ากว้างไม่เกิน 1280px และอยู่กลางจอ */
 .db-main { display: grid; grid-template-columns: minmax(0, 1280px); justify-content: center; gap: 16px; align-content: start; min-width: 0; padding: 20px 16px 40px; }
@@ -40,7 +40,7 @@
   .db.is-collapsed { grid-template-columns: 76px 1fr; }
   .db-side { position: sticky; z-index: 40; top: 0; height: 100svh; overflow: hidden; border-bottom: 0; }
   /* ย่อแล้วเหลือแต่ไอคอน */
-  .is-collapsed nav { display: block; }
+  .is-collapsed .db-side nav { display: block; }
   .is-collapsed .db-brand, .is-collapsed .db-label { display: none; }
   .is-collapsed .db-menu a { position: relative; justify-content: center; }
   .is-collapsed .db-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 0 4px; font-size: 10px; }

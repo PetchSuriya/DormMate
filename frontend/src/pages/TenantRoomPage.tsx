@@ -24,6 +24,10 @@ export default function TenantRoomPage() {
   if (!room) return <p>กำลังโหลด…</p>
 
   const state = room.contract && contractInfo(room.contract).state
+  // ห้องที่ยังไม่มีเจ้าของในระบบ: ผู้เช่าติดต่อนิติบุคคลแทน
+  const contact = room.owner
+    ? { who: 'เจ้าของห้อง', name: room.owner.name, phone: room.owner.phone }
+    : { who: 'นิติบุคคล', name: 'นิติบุคคล DormMate', phone: '021234567' }
 
   return (
     <div className="rm-page">
@@ -36,13 +40,13 @@ export default function TenantRoomPage() {
 
       {state === 'ending' && (
         <p className="rm-warn" role="status">
-          สัญญาเช่าใกล้หมดแล้ว หากต้องการต่อสัญญา โปรดติดต่อเจ้าของห้อง{' '}
-          <a href={`tel:${room.owner.phone}`}>{room.owner.phone}</a>
+          สัญญาเช่าใกล้หมดแล้ว หากต้องการต่อสัญญา โปรดติดต่อ{contact.who}{' '}
+          <a href={`tel:${contact.phone}`}>{contact.phone}</a>
         </p>
       )}
       {state === 'expired' && (
         <p className="rm-warn is-expired" role="status">
-          สัญญาเช่าหมดอายุแล้ว โปรดติดต่อเจ้าของห้อง <a href={`tel:${room.owner.phone}`}>{room.owner.phone}</a>
+          สัญญาเช่าหมดอายุแล้ว โปรดติดต่อ{contact.who} <a href={`tel:${contact.phone}`}>{contact.phone}</a>
         </p>
       )}
 
@@ -58,7 +62,7 @@ export default function TenantRoomPage() {
             {room.contract ? <ContractBox contract={room.contract} /> : <p className="db-muted">ไม่มีสัญญาเช่า</p>}
           </section>
 
-          <PersonCard title="เจ้าของห้อง" name={room.owner.name} phone={room.owner.phone} role={`เจ้าของห้อง ${room.roomNo}`} />
+          <PersonCard title={contact.who} name={contact.name} phone={contact.phone} role={room.owner ? `เจ้าของห้อง ${room.roomNo}` : 'ผู้ดูแลอาคาร'} />
         </div>
       </div>
     </div>

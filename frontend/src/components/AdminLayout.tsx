@@ -2,22 +2,23 @@ import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { getMe, getToken, listRepairs, logout } from '../api/api.ts'
 import { pendingBookingCount } from '../api/booking.ts'
+import { pendingSignupCount } from '../api/residents.ts'
 import type { User } from '../api/types.ts'
 import { Icon } from './Icon.tsx'
 import { ICON } from './icons.ts'
 import './ResidentLayout.css'
 import './AdminLayout.css'
 
-type Badge = 'repairs' | 'bookings'
+type Badge = 'repairs' | 'bookings' | 'residents'
 const MENU: { to: string; label: string; icon: string; badge?: Badge; end?: boolean }[] = [
   { to: '/admin', label: 'ภาพรวม', icon: ICON.grid, end: true },
   { to: '/admin/repairs', label: 'คำร้องแจ้งซ่อม', icon: ICON.repair, badge: 'repairs' },
   { to: '/admin/parcels', label: 'พัสดุ', icon: ICON.parcel },
   { to: '/admin/bookings', label: 'การจองพื้นที่', icon: ICON.calendar, badge: 'bookings' },
   { to: '/admin/news', label: 'ข่าวสาร', icon: ICON.megaphone },
-  { to: '/admin/residents', label: 'ลูกบ้าน', icon: ICON.users },
+  { to: '/admin/residents', label: 'ลูกบ้าน', icon: ICON.users, badge: 'residents' },
 ]
-const BADGE_LABEL: Record<Badge, string> = { repairs: 'คำร้องรอดำเนินการ', bookings: 'การจองรออนุมัติ' }
+const BADGE_LABEL: Record<Badge, string> = { repairs: 'คำร้องรอดำเนินการ', bookings: 'การจองรออนุมัติ', residents: 'สมัครสมาชิกรออนุมัติ' }
 
 // refreshCounts: หน้าที่เปลี่ยนสถานะงานเรียกเพื่อให้ตัวเลขในเมนูตรงทันที โดยไม่ต้องเปลี่ยนหน้า
 export type AdminContext = { user: User; refreshCounts: () => void }
@@ -57,7 +58,7 @@ export default function AdminLayout() {
   if (error) return <p className="db-state" role="alert">{error}</p>
   if (!user) return <p className="db-state">กำลังโหลด…</p>
 
-  const counts: Record<Badge, number> = { repairs: pendingRepairs, bookings: pendingBookingCount() }
+  const counts: Record<Badge, number> = { repairs: pendingRepairs, bookings: pendingBookingCount(), residents: pendingSignupCount() }
 
   function handleLogout() {
     logout()

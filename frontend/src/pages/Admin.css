@@ -175,10 +175,10 @@ td.ad-overdue .ad-cell-sub { color: var(--danger); }
 .ad-reason:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* มือถือ: แผงรายละเอียดอยู่ใต้ตาราง (ต่างจากหน้าคำร้อง) */
-.ad-bookings.has-panel .ad-detail { order: 0; }
+.ad-bookings.has-panel .ad-detail, .ad-residents.has-panel .ad-detail { order: 0; }
 
 @media (min-width: 1200px) {
-  .ad-bookings.ad-split { grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); }
+  .ad-bookings.ad-split, .ad-residents.ad-split { grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); }
 }
 @media (min-width: 900px) {
   .ad-areas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -274,3 +274,53 @@ fieldset:has(.rp-error) .ad-floor { border-color: var(--danger); }
 .rp-field input.sr-only { width: 1px; padding: 0; border: 0; }
 .rp-field > .ad-check { margin: 0; justify-self: start; }
 .rp-field .ad-check input { width: 18px; height: 18px; padding: 0; }
+
+/* ---- หน้าลูกบ้าน (แอดมิน) ---- */
+.ad-rcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.db .ad-rcard { display: grid; gap: 2px; padding: 16px 18px; border: 1.5px solid var(--line); border-left: 5px solid var(--line); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ad-rcard:hover { border-color: var(--focus); }
+.ad-rcard:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ad-rcard[aria-pressed='true'] { border-color: var(--focus); background: #eef7f8; }
+.db .ad-rcard.is-occupied { border-left-color: var(--focus); }
+.db .ad-rcard.is-vacant { border-left-color: #d9a91a; }
+.db .ad-rcard.is-ending { border-left-color: var(--danger); }
+.ad-rcard.is-ending .ad-stat-value { color: var(--danger); }
+
+.ad-signups { gap: 12px; border-left: 5px solid #d9a91a; }
+.db .ad-signup-list { display: grid; padding: 0; margin: 0; list-style: none; }
+.ad-signup { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; }
+.ad-signup + .ad-signup { border-top: 1px solid var(--line); }
+.ad-signup-who { display: grid; gap: 2px; }
+.ad-signup-name { font-weight: 700; }
+.ad-signup-ok { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: #1e5a37; font-size: 13px; font-weight: 600; }
+.ad-signup-ok .db-icon { width: 16px; height: 16px; }
+.ad-role { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; vertical-align: middle; }
+.ad-role.is-owner { background: var(--sky); color: #1f4f54; }
+.ad-role.is-tenant { background: #eef0f2; color: var(--ink-soft); }
+
+.ad-search .ad-search-wide { width: 240px; }
+.ad-count-line { font-size: 14px; }
+.ad-rstatus { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.ad-rstatus.is-occupied { background: var(--sky); color: #1f4f54; }
+.ad-rstatus.is-vacant { background: #fff3c9; color: #6b4e00; }
+.ad-rtable { display: grid; gap: 12px; min-width: 0; }
+.ad-pager { display: flex; justify-content: flex-end; align-items: center; gap: 12px; font-size: 14px; }
+
+.ad-rsec { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ad-rsec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ad-plist-dl { display: grid; gap: 8px; margin: 0; }
+.ad-plist-dl div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; }
+.ad-plist-dl dt { color: var(--ink-soft); font-size: 14px; }
+.ad-plist-dl dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ad-text-danger { color: var(--danger) !important; font-weight: 600; }
+.db .ad-ract { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.db .ad-ract a { display: flex; align-items: baseline; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--field); color: var(--ink); text-decoration: none; }
+.db .ad-ract a:hover { background: #e3f1f3; }
+.ad-ract strong { min-width: 20px; font-size: 18px; font-variant-numeric: tabular-nums; }
+.ad-rform { display: grid; gap: 12px; }
+.ad-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+@media (min-width: 900px) {
+  .ad-rcards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.ad-room-filter { display: inline-flex; justify-self: start; align-items: center; gap: 6px; padding: 2px 4px 2px 14px; border-radius: 99px; background: var(--sky); color: #1f4f54; }
