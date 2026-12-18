@@ -27,7 +27,8 @@
 
 .is-collapsed nav, .is-collapsed .db-me { display: none; }
 
-.db-main { display: grid; gap: 16px; align-content: start; min-width: 0; padding: 20px 16px 40px; }
+/* เนื้อหาทุกหน้ากว้างไม่เกิน 1280px และอยู่กลางจอ */
+.db-main { display: grid; grid-template-columns: minmax(0, 1280px); justify-content: center; gap: 16px; align-content: start; min-width: 0; padding: 20px 16px 40px; }
 .db-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .db-actions { display: flex; align-items: center; gap: 8px; }
 .db-btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1.5px solid var(--primary); border-radius: 12px; color: var(--primary) !important; text-decoration: none; font-weight: 600; }

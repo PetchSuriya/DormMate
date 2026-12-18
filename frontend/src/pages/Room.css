@@ -21,6 +21,25 @@
 .rm-contract { display: grid; gap: 14px; }
 .rm-contract-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .rm-days strong { font-size: 30px; color: var(--focus); }
+/* เส้นเวลาสัญญา: จุดเริ่ม ━━ วันนี้ ── จุดสิ้นสุด */
+.rm-line { position: relative; height: 6px; margin: 22px 7px 4px; border-radius: 99px; background: var(--line); }
+.rm-line::before, .rm-line::after { content: ''; position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; }
+.rm-line::before { left: 0; background: var(--focus); }
+.rm-line::after { left: 100%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink-soft); }
+.rm-line-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--focus); }
+.rm-line-now { position: absolute; z-index: 1; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 4px var(--focus), 0 2px 6px rgb(43 48 65 / .25); }
+.rm-line-label { position: absolute; bottom: 14px; transform: translateX(-50%); color: var(--focus); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.rm-line.is-ending .rm-line-fill, .rm-line.is-ending::before { background: var(--lamp); }
+.rm-line.is-ending .rm-line-now { box-shadow: 0 0 0 4px var(--lamp), 0 2px 6px rgb(43 48 65 / .25); }
+.rm-line.is-ending .rm-line-label { color: #7a5a00; }
+.rm-line.is-expired .rm-line-fill, .rm-line.is-expired::before { background: var(--danger); }
+.rm-line.is-expired .rm-line-now { box-shadow: 0 0 0 4px var(--danger), 0 2px 6px rgb(43 48 65 / .25); }
+.rm-line.is-expired .rm-line-label { color: var(--danger); }
+.rm-line-ends { display: flex; justify-content: space-between; gap: 12px; margin: 0; }
+.rm-line-ends > div:last-child { text-align: right; }
+.rm-line-ends dt { color: var(--ink-soft); font-size: 13px; }
+.rm-line-ends dd { margin: 0; font-weight: 600; }
+
 .rm-bar { height: 10px; overflow: hidden; border-radius: 99px; background: var(--field); }
 .rm-bar span { display: block; height: 100%; border-radius: inherit; background: var(--focus); }
 .rm-bar.is-ending span { background: var(--lamp); }
@@ -32,8 +51,74 @@
 .rm-warn.is-expired { border-left-color: var(--danger); background: var(--danger-bg); }
 .rm-warn a { color: inherit; font-weight: 600; }
 
+/* หน้าข้อมูลห้อง: จำกัดความกว้าง จอใหญ่ไม่ยืด */
+.rm-page { display: grid; gap: 16px; }
+.rm-hero { gap: 18px; }
+/* มือถือ: คอลัมน์ไม่มีผล เรียง ห้อง → สัญญา → ผู้เช่า/เจ้าของ → คำร้อง */
+.rm-col { display: contents; }
+.rm-hero { order: 1; }
+.rm-contract-card { order: 2; }
+.rm-person { order: 3; }
+.rm-repairs-card { order: 4; }
+.rm-repairs { display: grid; }
+.rm-repairs li + li { border-top: 1px solid var(--line); }
+.db .rm-repair { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 8px; margin: 0 -8px; border-radius: 10px; color: var(--ink); text-decoration: none; }
+.rm-repair:hover { background: var(--field); }
+.rm-repair-body { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.rm-repair-title { font-weight: 600; }
+.rm-repair .db-muted { font-size: 13px; }
+.rm-hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.rm-hero-main { display: grid; gap: 10px; }
+.rm-no { font-size: 48px; font-weight: 700; line-height: 1; color: var(--focus); }
+.rm-rent { color: var(--ink-soft); }
+.rm-rent strong { font-size: 26px; color: var(--ink); }
+.rm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rm-chips li { padding: 4px 12px; border-radius: 99px; background: var(--field); border: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+.rm-hero .db-tower { width: 132px; }
+.rm-desc { display: grid; gap: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+.db .rm-desc h2 { font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+
 @media (min-width: 720px) {
   .rm-grid { grid-template-columns: 1fr 1fr; }
   .rm-wide { grid-column: 1 / -1; }
+  .rm-hero, .rm-repairs-card { grid-column: 1 / -1; }
   .rm-dates { grid-template-columns: 1fr 1fr; }
 }
+
+/* จอกว้าง: ซ้าย = ห้อง + คำร้อง, ขวา = สัญญา + ผู้เช่า/เจ้าของ */
+@media (min-width: 1100px) {
+  .rm-grid { grid-template-columns: 1.5fr 1fr; align-items: start; }
+  .rm-col { display: grid; gap: 16px; align-content: start; }
+  .rm-hero, .rm-repairs-card { grid-column: auto; }
+}
+
+/* หน้าแก้ไขข้อมูลห้อง: ฟอร์มซ้าย ตัวอย่างหน้าห้องขวา (จอกว้าง) */
+.rm-edit { display: grid; gap: 16px; align-items: start; }
+.rm-edit .rp-form { max-width: none; }
+/* จอแคบซ่อนตัวอย่าง ไม่งั้นหน้ายาวเป็นสองเท่า */
+.rm-preview { display: none; gap: 12px; }
+.rm-preview .rm-hero { order: 0; }
+.rm-preview-label { color: var(--ink-soft); font-size: 14px; font-weight: 600; }
+.rm-preview .rm-no { font-size: 40px; }
+.rm-preview .db-tower { width: 104px; }
+@media (min-width: 1100px) {
+  .rm-edit { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); }
+  .rm-preview { display: grid; position: sticky; top: 24px; }
+}
+
+/* ข้อมูลที่แก้ไม่ได้: ไอคอนแม่กุญแจชิดขวา */
+.rm-locked { align-items: center; }
+.rm-lock { display: grid; place-items: center; margin-left: auto; width: 36px; height: 36px; border-radius: 10px; background: var(--surface); color: var(--ink-soft); }
+.rm-lock .db-icon { width: 18px; height: 18px; }
+/* ช่องค่าเช่า: ฿ อยู่ในช่องด้านซ้าย */
+.rm-money { position: relative; }
+.rm-money > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); font-weight: 600; pointer-events: none; }
+.rp-field .rm-money input:not([type='radio']) { padding-left: 34px; }
+
+/* การ์ดคน: วงกลมอักษรย่อ + ชื่อ + ปุ่มโทร */
+.rm-who { display: flex; align-items: center; gap: 14px; }
+.rm-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--facade); color: var(--ink); font-size: 18px; font-weight: 700; }
+.rm-who-name { font-size: 17px; font-weight: 700; }
+.rm-person-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rm-call { gap: 8px; }
+.rm-call .db-icon { width: 18px; height: 18px; }

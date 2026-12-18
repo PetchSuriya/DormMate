@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { ResidentContext } from '../components/ResidentLayout.tsx'
-import { contractInfo, formatBaht, getMyRoom, type Room } from '../api/room.ts'
+import { contractInfo, getMyRoom, type Room } from '../api/room.ts'
 import ContractBox from '../components/ContractBox.tsx'
+import RoomSummary from '../components/RoomSummary.tsx'
+import RoomRepairs from '../components/RoomRepairs.tsx'
+import PersonCard from '../components/PersonCard.tsx'
 import './Room.css'
 
 // ผู้เช่าดูข้อมูลห้อง (ดูอย่างเดียว)
@@ -23,7 +26,7 @@ export default function TenantRoomPage() {
   const state = room.contract && contractInfo(room.contract).state
 
   return (
-    <>
+    <div className="rm-page">
       <header className="db-top">
         <div>
           <h1>ข้อมูลห้อง</h1>
@@ -44,29 +47,20 @@ export default function TenantRoomPage() {
       )}
 
       <div className="rm-grid">
-        <section className="db-card rm-wide">
-          <p className="db-room-no">{room.roomNo}</p>
-          <dl className="rm-facts">
-            <div><dt>ชั้น</dt><dd>{room.floor}</dd></div>
-            <div><dt>ขนาด</dt><dd>{room.size} ตร.ม.</dd></div>
-            <div><dt>ค่าเช่า</dt><dd>{formatBaht(room.rent)}</dd></div>
-            <div className="rm-full"><dt>รายละเอียดห้อง</dt><dd className="rm-text">{room.description || '—'}</dd></div>
-          </dl>
-        </section>
+        <div className="rm-col rm-col-main">
+          <RoomSummary room={room} />
+          <RoomRepairs className="rm-repairs-card" />
+        </div>
 
-        <section className="db-card">
-          <h2>เจ้าของห้อง</h2>
-          <dl className="rm-facts rm-facts-2">
-            <div><dt>ชื่อ</dt><dd>{room.owner.name}</dd></div>
-            <div><dt>เบอร์โทร</dt><dd><a href={`tel:${room.owner.phone}`}>{room.owner.phone}</a></dd></div>
-          </dl>
-        </section>
+        <div className="rm-col rm-col-side">
+          <section className="db-card rm-contract-card">
+            <h2>สัญญาเช่า</h2>
+            {room.contract ? <ContractBox contract={room.contract} /> : <p className="db-muted">ไม่มีสัญญาเช่า</p>}
+          </section>
 
-        <section className="db-card">
-          <h2>สัญญาเช่า</h2>
-          {room.contract ? <ContractBox contract={room.contract} /> : <p className="db-muted">ไม่มีสัญญาเช่า</p>}
-        </section>
+          <PersonCard title="เจ้าของห้อง" name={room.owner.name} phone={room.owner.phone} role={`เจ้าของห้อง ${room.roomNo}`} />
+        </div>
       </div>
-    </>
+    </div>
   )
 }

@@ -1,0 +1,7 @@
+/* ตึกจิ๋วบอกชั้น — ใช้ในหน้าแรกและหน้าข้อมูลห้อง */
+.db-tower { flex: none; width: 108px; height: auto; }
+.db-tower-line { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; stroke-linejoin: round; }
+.db-tower-win { fill: var(--line); }
+.db-tower-win.is-on { fill: #fff; }
+.db-tower-on { fill: var(--facade); }
+.db-tower-label { fill: var(--focus); font-size: 9px; font-weight: 700; }

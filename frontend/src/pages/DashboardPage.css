@@ -57,12 +57,6 @@
 .db-grid { display: grid; gap: 16px; }
 .db-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
 .db-room { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-.db-tower { flex: none; width: 108px; height: auto; }
-.db-tower-line { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; stroke-linejoin: round; }
-.db-tower-win { fill: var(--line); }
-.db-tower-win.is-on { fill: #fff; }
-.db-tower-on { fill: var(--facade); }
-.db-tower-label { fill: var(--focus); font-size: 9px; font-weight: 700; }
 .db-contract { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 .db-contract-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .db-contract-head strong { font-size: 20px; }

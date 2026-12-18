@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useOutletContext } from 'react-router-dom'
 import type { ResidentContext } from '../components/ResidentLayout.tsx'
-import { ROOM_STATUS_LABEL, formatBaht, getMyRoom, type Room } from '../api/room.ts'
+import { ROOM_STATUS_LABEL, getMyRoom, type Room } from '../api/room.ts'
 import ContractBox from '../components/ContractBox.tsx'
+import RoomSummary from '../components/RoomSummary.tsx'
+import RoomRepairs from '../components/RoomRepairs.tsx'
+import PersonCard from '../components/PersonCard.tsx'
 import './Room.css'
 
 export default function OwnerRoomPage() {
@@ -23,51 +26,41 @@ export default function OwnerRoomPage() {
   const hasTenant = room.status === 'occupied' && room.tenant
 
   return (
-    <>
+    <div className="rm-page">
       <header className="db-top">
         <div>
           <h1>ห้องของฉัน</h1>
           <p className="db-muted">ข้อมูลห้องและสัญญาเช่า</p>
         </div>
-        <Link to="/room/edit" className="db-btn db-btn-primary">แก้ไขข้อมูลห้อง</Link>
+        <Link to="/room/edit" className="db-btn">แก้ไขข้อมูลห้อง</Link>
       </header>
 
       {saved && <p className="rm-saved" role="status">บันทึกข้อมูลห้องแล้ว</p>}
 
       <div className="rm-grid">
-        <section className="db-card rm-wide">
-          <div className="rm-title">
-            <p className="db-room-no">{room.roomNo}</p>
-            <span className={`rm-pill is-${room.status}`}>{ROOM_STATUS_LABEL[room.status]}</span>
-          </div>
-          <dl className="rm-facts">
-            <div><dt>ชั้น</dt><dd>{room.floor}</dd></div>
-            <div><dt>ขนาด</dt><dd>{room.size} ตร.ม.</dd></div>
-            <div><dt>ค่าเช่า</dt><dd>{formatBaht(room.rent)}</dd></div>
-            <div className="rm-full"><dt>รายละเอียดห้อง</dt><dd className="rm-text">{room.description || '—'}</dd></div>
-          </dl>
-        </section>
+        <div className="rm-col rm-col-main">
+          <RoomSummary room={room} badge={<span className={`rm-pill is-${room.status}`}>{ROOM_STATUS_LABEL[room.status]}</span>} />
+          <RoomRepairs className="rm-repairs-card" />
+        </div>
 
-        <section className="db-card">
-          <h2>ผู้เช่า</h2>
+        <div className="rm-col rm-col-side">
+          <section className="db-card rm-contract-card">
+            <h2>สัญญาเช่า</h2>
+            {hasTenant && room.contract ? <ContractBox contract={room.contract} /> : <p className="db-muted">ไม่มีสัญญาเช่า</p>}
+          </section>
+
           {hasTenant ? (
-            <>
-              <dl className="rm-facts rm-facts-2">
-                <div><dt>ชื่อ</dt><dd>{room.tenant!.name}</dd></div>
-                <div><dt>เบอร์โทร</dt><dd>{room.tenant!.phone}</dd></div>
-              </dl>
-              <div><Link to="/room/tenant" className="db-btn">ดูข้อมูลผู้เช่า</Link></div>
-            </>
+            <PersonCard title="ผู้เช่า" name={room.tenant!.name} phone={room.tenant!.phone} role={`ผู้เช่าห้อง ${room.roomNo}`}>
+              <Link to="/room/tenant" className="db-btn">ดูข้อมูลผู้เช่า</Link>
+            </PersonCard>
           ) : (
-            <p className="db-muted">ยังไม่มีผู้เช่า</p>
+            <section className="db-card rm-person">
+              <h2>ผู้เช่า</h2>
+              <p className="db-muted">ยังไม่มีผู้เช่า</p>
+            </section>
           )}
-        </section>
-
-        <section className="db-card">
-          <h2>สัญญาเช่า</h2>
-          {hasTenant && room.contract ? <ContractBox contract={room.contract} /> : <p className="db-muted">ไม่มีสัญญาเช่า</p>}
-        </section>
+        </div>
       </div>
-    </>
+    </div>
   )
 }

@@ -74,3 +74,4 @@ button.db-btn-primary { background: var(--primary); }
 @media (min-width: 1024px) {
   .rp-detail { grid-template-columns: 1.6fr 1fr; align-items: start; }
 }
+.rp-cat { display: inline-flex; align-items: center; gap: 8px; }

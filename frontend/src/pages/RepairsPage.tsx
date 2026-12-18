@@ -4,6 +4,7 @@ import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { listRepairs } from '../api/api.ts'
 import { formatDate, repairNo } from '../api/format.ts'
 import { CATEGORY_LABEL, STATUSES, STATUS_LABEL, type Repair, type RepairStatus } from '../api/types.ts'
+import CategoryIcon from '../components/CategoryIcon.tsx'
 import './Repairs.css'
 
 type Filter = RepairStatus | 'all'
@@ -68,7 +69,7 @@ export default function RepairsPage() {
               {shown.map((r) => (
                 <tr key={r.id}>
                   <td className="rp-no">{repairNo(r.id)}</td>
-                  <td>{CATEGORY_LABEL[r.category]}</td>
+                  <td><span className="rp-cat"><CategoryIcon category={r.category} size="sm" />{CATEGORY_LABEL[r.category]}</span></td>
                   <td>{r.title}</td>
                   <td className="db-muted">{formatDate(r.createdAt)}</td>
                   <td><span className={`rp-status is-${r.status}`}>{STATUS_LABEL[r.status]}</span></td>
