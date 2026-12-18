@@ -21,6 +21,8 @@ export const ICON = {
   grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   megaphone: 'M3 10v4h3l8 4V6l-8 4zM18 9a4 4 0 0 1 0 6',
   users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M18 14a6 6 0 0 1 4 7',
+  pin: 'M12 17v5M9 4h6l-1 6 3 3v2H7v-2l3-3z',
+  image: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01',
   alert: 'M12 3l10 18H2zM12 10v5M12 18h.01',
   lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3M12 15v2',
 }

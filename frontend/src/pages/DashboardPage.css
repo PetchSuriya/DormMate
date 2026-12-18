@@ -109,3 +109,5 @@
   .db-grid { grid-template-columns: 1fr 1fr; }
   .db-wide { grid-column: 1 / -1; }
 }
+.db-tag.is-rule { background: #e6e9f1; color: var(--primary); }
+.db-tag.is-general { background: #eef0f2; color: var(--ink-soft); }

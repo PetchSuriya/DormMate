@@ -23,6 +23,8 @@ import AdminPlaceholderPage from './pages/AdminPlaceholderPage.tsx'
 import AdminRepairsPage from './pages/AdminRepairsPage.tsx'
 import AdminParcelsPage from './pages/AdminParcelsPage.tsx'
 import AdminBookingsPage from './pages/AdminBookingsPage.tsx'
+import AdminNewsPage from './pages/AdminNewsPage.tsx'
+import AdminNewsFormPage from './pages/AdminNewsFormPage.tsx'
 
 // เมนู "ข้อมูลห้อง" ใช้ path เดียว แต่แสดงหน้าตามบทบาท
 function RoomRoute() {
@@ -58,8 +60,9 @@ export default function App() {
           <Route path="parcels" element={<AdminParcelsPage />} />
           <Route path="parcels/new" element={<AdminParcelsPage />} />
           <Route path="bookings/:id?" element={<AdminBookingsPage />} />
-          <Route path="news" element={<AdminPlaceholderPage title="ข่าวสาร" />} />
-          <Route path="news/new" element={<AdminPlaceholderPage title="ประกาศข่าว" />} />
+          <Route path="news" element={<AdminNewsPage />} />
+          <Route path="news/new" element={<AdminNewsFormPage key="new" />} />
+          <Route path="news/:id/edit" element={<AdminNewsFormPage key="edit" />} />
           <Route path="residents" element={<AdminPlaceholderPage title="ลูกบ้าน" />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { getDashboardSummary } from '../api/api.ts'
-import { PLACEHOLDER } from '../api/placeholder.ts'
+import { NEWS_CATEGORY_LABEL, listResidentNews, type News } from '../api/news.ts'
 import { waitingCount } from '../api/parcel.ts'
 import { BOOKING_STATUS_LABEL, findArea, listMyBookings, slotLabel, type Booking } from '../api/booking.ts'
 import { formatDate, localDate } from '../api/format.ts'
@@ -15,7 +15,6 @@ import './Booking.css'
 import './DashboardPage.css'
 
 const shortMonth = (ymd: string) => new Date(ymd + 'T00:00').toLocaleDateString('th-TH', { month: 'short' })
-const shortDate = (ymd: string) => new Date(ymd + 'T00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })
 
 // เวลาที่เหลือก่อนถึงช่วงจอง แบบอ่านเร็ว: อีก 40 นาที / อีก 3 ชั่วโมง / พรุ่งนี้ / อีก 5 วัน
 function timeUntil(ymd: string, startHour: number) {
@@ -34,15 +33,17 @@ export default function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [room, setRoom] = useState<Room | null>(null)
   const [bookings, setBookings] = useState<Booking[]>([])
+  const [news, setNews] = useState<News[]>([])
   const [error, setError] = useState('')
 
   useEffect(() => {
-    Promise.all([getDashboardSummary(), getMyRoom(user), listMyBookings(user)])
-      .then(([sum, r, bk]) => {
+    Promise.all([getDashboardSummary(), getMyRoom(user), listMyBookings(user), listResidentNews(user.roomNo)])
+      .then(([sum, r, bk, nw]) => {
         setSummary(sum)
         setRoom(r)
         // ที่จะถึง = ยังไม่ผ่าน และยังมีผล เรียงใกล้สุดก่อน
         setBookings(bk.filter((b) => b.date >= localDate(0) && (b.status === 'pending' || b.status === 'confirmed')).reverse().slice(0, 3))
+        setNews(nw.slice(0, 3))
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'โหลดข้อมูลไม่สำเร็จ'))
   }, [user])
@@ -180,13 +181,16 @@ export default function DashboardPage() {
         <section className="db-card">
           <h2>ข่าวจากนิติบุคคล</h2>
           <ul className="db-news">
-            {PLACEHOLDER.news.map((n) => (
-              <li key={n.id} className={`is-${n.kind}`}>
+            {news.length === 0 && <li className="db-muted">ยังไม่มีประกาศ</li>}
+            {news.map((n) => (
+              <li key={n.id} className={n.urgent ? 'is-urgent' : `is-${n.category}`}>
                 <div className="db-news-meta">
-                  <span className={`db-tag is-${n.kind}`}>{n.tag}</span>
-                  <time dateTime={n.postedAt} className="db-muted">{shortDate(n.postedAt)}</time>
+                  <span className={`db-tag is-${n.urgent ? 'urgent' : n.category}`}>
+                    {n.urgent ? 'ด่วน · ' : ''}{n.category && NEWS_CATEGORY_LABEL[n.category]}
+                  </span>
+                  <time dateTime={n.publishAt} className="db-muted">{new Date(n.publishAt).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}</time>
                 </div>
-                <p>{n.text}</p>
+                <p>{n.title}</p>
               </li>
             ))}
           </ul>

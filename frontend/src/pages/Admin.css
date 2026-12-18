@@ -183,3 +183,94 @@ td.ad-overdue .ad-cell-sub { color: var(--danger); }
 @media (min-width: 900px) {
   .ad-areas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ---- หน้าข่าวสาร (แอดมิน) ---- */
+.ad-nfilters { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-select { min-height: 40px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink); font: inherit; }
+.ad-select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.ad-nempty { justify-items: start; gap: 12px; }
+
+.db .ad-nlist { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+.ad-ncard { gap: 8px; border-left: 5px solid transparent; }
+.ad-ncard.is-urgent { border-left-color: var(--danger); }
+.ad-ncard.is-new { box-shadow: 0 0 0 2px var(--focus); }
+.ad-ncard-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ad-ncard-no { margin-left: auto; font-size: 13px; }
+.db .ad-ncard-title { margin: 2px 0 0; font-size: 18px; }
+.ad-ncard-body { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; color: var(--ink-soft); }
+.ad-ncard-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-soft); font-size: 13px; }
+.ad-ncard-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.ad-ncard-meta .db-icon { width: 15px; height: 15px; }
+.ad-ncard .ad-read { max-width: 420px; }
+.ad-ncard-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ad-ncard-actions .db-btn { gap: 6px; }
+.ad-ncard-actions .db-icon { width: 16px; height: 16px; }
+.ad-pin { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #fff3c9; color: #7a5a00; }
+.ad-pin .db-icon { width: 15px; height: 15px; }
+
+/* ป้ายหมวด / ด่วน / สถานะ — สีชุดเดียวกับป้ายข่าวในหน้าแรกลูกบ้าน */
+.ad-ntag, .ad-nstatus { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ad-ntag.is-urgent { background: var(--danger-bg); color: var(--danger); }
+.ad-ntag.is-maintenance { background: var(--sky); color: #1f4f54; }
+.ad-ntag.is-event { background: #d9f2e2; color: #1e5a37; }
+.ad-ntag.is-rule { background: #e6e9f1; color: var(--primary); }
+.ad-ntag.is-general { background: #eef0f2; color: var(--ink-soft); }
+.ad-nstatus { border-radius: 99px; }
+.ad-nstatus.is-published { background: #d9f2e2; color: #2c6b45; }
+.ad-nstatus.is-scheduled { background: var(--sky); color: #2f5f64; }
+.ad-nstatus.is-draft { background: #eef0f2; color: var(--ink-soft); }
+
+/* ฟอร์ม | ตัวอย่าง — จอแคบ ตัวอย่างอยู่ใต้ฟอร์ม */
+.ad-nform { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.ad-nform-main { gap: 20px; }
+.rp-field input[type='datetime-local'] { max-width: 280px; }
+.ad-count.is-over { justify-self: end; color: var(--danger); font-size: 12px; font-weight: 600; }
+.ad-chips, .ad-floors { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 99px; cursor: pointer; }
+.ad-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.ad-chip:hover { border-color: var(--focus); }
+.ad-chip:has(input:checked) { border-color: var(--focus); background: var(--sky); font-weight: 600; }
+.ad-chip.is-urgent:has(input:checked) { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+.ad-chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+fieldset:has([aria-invalid='true']) .ad-chip, fieldset:has(.rp-error) > .ad-chips .ad-chip { border-color: var(--danger); }
+.ad-floor { min-width: 72px; min-height: 44px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.ad-floor:hover { border-color: var(--focus); }
+.ad-floor[aria-pressed='true'] { border-color: var(--focus); background: var(--sky); font-weight: 600; }
+.ad-floor:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+fieldset:has(.rp-error) .ad-floor { border-color: var(--danger); }
+.ad-recipients { display: inline-flex; align-items: center; gap: 6px; color: #1f4f54; font-size: 14px; font-weight: 600; }
+.ad-recipients .db-icon { width: 16px; height: 16px; }
+.ad-hint { font-size: 13px; }
+.ad-label { font-weight: 600; }
+.ad-upload { position: relative; display: inline-flex; justify-self: start; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1.5px dashed #b4bac6; border-radius: 12px; color: var(--ink-soft); font-weight: 600; cursor: pointer; }
+.ad-upload:hover { border-color: var(--focus); color: var(--ink); }
+.ad-upload:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ad-nimage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ad-nimage img { width: 160px; height: 100px; border-radius: 10px; object-fit: cover; }
+.ad-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.ad-check input { width: 18px; height: 18px; accent-color: var(--focus); }
+.ad-check .db-icon { width: 16px; height: 16px; }
+.ad-nform-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ad-nform-actions .db-btn { min-height: 46px; }
+.ad-nform-actions > :first-child { margin-right: auto; }
+
+.ad-npreview-wrap { display: grid; gap: 10px; }
+.db .ad-npreview-wrap h2 { margin: 0; color: var(--ink-soft); font-size: 14px; font-weight: 600; }
+.ad-npreview { gap: 10px; border-left: 5px solid transparent; }
+.ad-npreview.is-urgent { border-left-color: var(--danger); background: linear-gradient(var(--danger-bg), var(--surface) 120px); }
+.ad-npreview-date { margin-left: auto; font-size: 13px; }
+.db .ad-npreview h3 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.ad-npreview img { width: 100%; max-height: 220px; border-radius: 12px; object-fit: cover; }
+.ad-npreview-body { white-space: pre-line; overflow-wrap: anywhere; }
+.ad-npreview .is-empty { color: #9aa1b2; font-weight: 400; }
+.ad-npreview-foot { padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+
+@media (min-width: 1100px) {
+  .ad-nform { grid-template-columns: minmax(0, 1fr) 380px; }
+  .ad-npreview-wrap { position: sticky; top: 24px; }
+}
+/* กัน .rp-field > label / .rp-field input (Repairs.css) ทับปุ่มเลือกรูปและ checkbox */
+.rp-field > .ad-upload { margin: 0; padding: 0 16px; font-weight: 600; }
+.rp-field input.sr-only { width: 1px; padding: 0; border: 0; }
+.rp-field > .ad-check { margin: 0; justify-self: start; }
+.rp-field .ad-check input { width: 18px; height: 18px; padding: 0; }

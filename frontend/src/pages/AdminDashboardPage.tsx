@@ -5,6 +5,7 @@ import { BOOKING_STATUS_LABEL, findArea, listPendingBookings, slotLabel, type Bo
 import { formatDate, repairNo } from '../api/format.ts'
 import { OVERDUE_DAYS, daysWaiting, listAllParcels, type Parcel } from '../api/parcel.ts'
 import { PLACEHOLDER } from '../api/placeholder.ts'
+import { NEWS_CATEGORY_LABEL, audienceCount, listNews, type News } from '../api/news.ts'
 import { CATEGORY_LABEL, STATUS_LABEL, type DashboardSummary } from '../api/types.ts'
 import CategoryIcon from '../components/CategoryIcon.tsx'
 import { Icon } from '../components/Icon.tsx'
@@ -19,20 +20,23 @@ export default function AdminDashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [parcels, setParcels] = useState<Parcel[] | null>(null)
   const [bookings, setBookings] = useState<Booking[] | null>(null)
+  const [news, setNews] = useState<News[] | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    Promise.all([getDashboardSummary(), listAllParcels(), listPendingBookings()])
-      .then(([s, p, b]) => {
+    Promise.all([getDashboardSummary(), listAllParcels(), listPendingBookings(), listNews()])
+      .then(([s, p, b, n]) => {
         setSummary(s)
         setParcels(p)
         setBookings(b)
+        // ข่าวที่เผยแพร่แล้ว 3 อันล่าสุด
+        setNews(n.filter((x) => x.status === 'published').sort((x, y) => y.publishAt.localeCompare(x.publishAt)).slice(0, 3))
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'โหลดข้อมูลไม่สำเร็จ'))
   }, [])
 
   if (error) return <p role="alert">{error}</p>
-  if (!summary || !parcels || !bookings) return <p>กำลังโหลด…</p>
+  if (!summary || !parcels || !bookings || !news) return <p>กำลังโหลด…</p>
 
   const waiting = parcels.filter((p) => p.status === 'waiting')
   const overdue = waiting.filter((p) => daysWaiting(p) > OVERDUE_DAYS)
@@ -148,15 +152,15 @@ export default function AdminDashboardPage() {
               <Link to="/admin/news">ดูทั้งหมด</Link>
             </div>
             <ul className="ad-news">
-              {PLACEHOLDER.news.map((n) => (
+              {news.map((n) => (
                 <li key={n.id}>
-                  <p className="ad-news-text">{n.text}</p>
-                  <p className="db-muted">{n.tag} · {formatDate(n.postedAt)}</p>
+                  <p className="ad-news-text">{n.urgent && <span className="ad-ntag is-urgent">ด่วน</span>} {n.title}</p>
+                  <p className="db-muted">{n.category && NEWS_CATEGORY_LABEL[n.category]} · {formatDate(n.publishAt)}</p>
                   <div className="ad-read">
                     <span className="ad-meter" aria-hidden="true">
-                      <span style={{ width: `${(n.readRooms / occupied) * 100}%` }} />
+                      <span style={{ width: `${(n.readRooms / audienceCount(n.audience)) * 100}%` }} />
                     </span>
-                    <span>เปิดอ่านแล้ว {n.readRooms}/{occupied} ห้อง</span>
+                    <span>เปิดอ่านแล้ว {n.readRooms}/{audienceCount(n.audience)} ห้อง</span>
                   </div>
                 </li>
               ))}
