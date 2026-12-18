@@ -61,3 +61,6 @@ input {
     transition: none !important;
   }
 }
+
+/* ข้อความสำหรับโปรแกรมอ่านหน้าจอ มองไม่เห็นบนจอ */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

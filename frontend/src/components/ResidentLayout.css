@@ -10,7 +10,7 @@
 
 /* sidebar: มือถือเป็นแถบบน กดปุ่ม list เพื่อเปิดเมนู */
 .db-side { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--ink); color: #fff; }
-.db-side-top { display: flex; align-items: center; gap: 10px; }
+.db-side-top { display: flex; align-items: center; gap: 8px; }
 .db-toggle { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #fff; cursor: pointer; }
 .db-toggle:hover { background: var(--primary); }
 .db-brand { display: block; width: 152px; height: auto; }
@@ -30,16 +30,14 @@
 .db-main { display: grid; gap: 16px; align-content: start; min-width: 0; padding: 20px 16px 40px; }
 .db-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .db-actions { display: flex; align-items: center; gap: 8px; }
-.db-bell { position: relative; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--primary); cursor: pointer; }
-.db-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--focus); box-shadow: 0 0 0 2px var(--surface); }
 .db-btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1.5px solid var(--primary); border-radius: 12px; color: var(--primary) !important; text-decoration: none; font-weight: 600; }
 .db-btn-primary { background: var(--primary); color: #fff !important; }
 .db-card { display: grid; gap: 14px; align-content: start; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
 
 @media (min-width: 1024px) {
-  .db { display: grid; grid-template-columns: 248px 1fr; transition: grid-template-columns .2s; }
+  .db { display: grid; grid-template-columns: 276px 1fr; transition: grid-template-columns .2s; }
   .db.is-collapsed { grid-template-columns: 76px 1fr; }
-  .db-side { position: sticky; top: 0; height: 100svh; overflow: hidden; border-bottom: 0; }
+  .db-side { position: sticky; z-index: 40; top: 0; height: 100svh; overflow: hidden; border-bottom: 0; }
   /* ย่อแล้วเหลือแต่ไอคอน */
   .is-collapsed nav { display: block; }
   .is-collapsed .db-brand, .is-collapsed .db-label { display: none; }

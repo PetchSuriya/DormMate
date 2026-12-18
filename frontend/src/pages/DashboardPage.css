@@ -1,36 +1,115 @@
 /* เฉพาะหน้า Dashboard — โครงร่วมอยู่ใน ResidentLayout.css */
 
-.db-alert { display: flex; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 14px; border-left: 5px solid var(--focus); background: var(--sky); color: var(--ink); }
-.db-alert a { color: inherit; font-weight: 600; white-space: nowrap; }
+/* ส่วนหัว: พื้นครีมอุ่นตามผนังในรูป แสงพาดเฉียงสีเขียวเซจตามผ้าม่านในรูป ข้อความซ้าย รูปห้องขวาตัดโค้ง การ์ดกระจกลอยทับขอบรูป */
+.db-hero {
+  position: relative; display: grid; gap: 20px; padding: 0 20px 20px; border-radius: 24px; overflow: hidden;
+  color: var(--ink);
+  background:
+    linear-gradient(115deg, transparent 0 18%, rgb(160 178 140 / .16) 18% 30%, transparent 30% 38%, rgb(160 178 140 / .11) 38% 46%, transparent 46%),
+    linear-gradient(180deg, #fdfaf3, #f5eee1);
+}
+.db-hero-photo { order: -1; height: 170px; margin: 0 -20px; border-radius: 0 0 0 100% / 0 0 0 60%; background: url('/room-hero.jpg') center 40% / cover; }
+.db-hero-copy { display: grid; gap: 6px; justify-items: start; }
+.db-hero-eyebrow { color: var(--focus); font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.db-hero h1 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.15; }
+.db-hero-lead { margin-bottom: 10px !important; color: var(--ink-soft); }
+
+.db-glass {
+  border: 1px solid rgb(255 255 255 / .75) !important;
+  background: linear-gradient(160deg, rgb(255 255 255 / .72), rgb(255 255 255 / .42)) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 12px 30px -14px rgb(43 48 65 / .35);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  color: var(--ink) !important;
+}
+
+.db-glass-row { position: relative; display: grid; gap: 8px; }
+.db-tile { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; text-decoration: none; transition: background .2s, transform .2s; }
+.db-tile span { font-size: 13px; color: var(--ink-soft); }
+.db-tile strong { font-size: 17px; text-align: right; }
+.db-tile small { display: none; font-size: 13px; color: var(--ink-soft); }
+.db-tile:hover { background: rgb(255 255 255 / .88) !important; transform: translateY(-2px); }
+.db-tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* เบราว์เซอร์ที่ไม่รองรับ blur หรือผู้ใช้ขอลดความโปร่งใส: ใช้พื้นขาวทึบ */
+@supports not (backdrop-filter: blur(1px)) {
+  .db-glass { background: rgb(255 255 255 / .94) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .db-glass { background: #fff !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .db-tile { transition: none; }
+  .db-tile:hover { transform: none; }
+}
+
+/* คอม: รูปเต็มความสูงด้านขวา โค้งใหญ่ด้านซ้าย การ์ดกระจกเรียงแถวล่าง ทับรูปบางส่วน */
+@media (min-width: 720px) {
+  .db-hero { gap: 28px; padding: 36px; min-height: 300px; align-content: space-between; }
+  .db-hero-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 46%; height: auto; margin: 0; border-radius: 100% 0 0 0 / 100% 0 0 0; background-position: 55% center; }
+  .db-hero-copy { max-width: 52%; }
+  .db-glass-row { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .db-tile { display: grid; gap: 2px; justify-content: stretch; padding: 16px 18px; border-radius: 18px; }
+  .db-tile strong { font-size: 22px; text-align: left; }
+  .db-tile small { display: block; }
+}
 
 .db-grid { display: grid; gap: 16px; }
 .db-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.db-room { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.db-tower { flex: none; width: 108px; height: auto; }
+.db-tower-line { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; stroke-linejoin: round; }
+.db-tower-win { fill: var(--line); }
+.db-tower-win.is-on { fill: #fff; }
+.db-tower-on { fill: var(--facade); }
+.db-tower-label { fill: var(--focus); font-size: 9px; font-weight: 700; }
+.db-contract { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.db-contract-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.db-contract-head strong { font-size: 20px; }
 .db-room-no { font-size: 36px; font-weight: 700; color: var(--focus); }
 .db-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
 .db-facts dt { color: var(--ink-soft); font-size: 13px; }
 .db-facts dd { margin: 0; font-weight: 600; }
 
-.db-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.db-counts li { display: grid; padding: 10px 12px; border-radius: 12px; font-size: 13px; }
-.db-counts strong { font-size: 22px; }
-.db-counts .is-pending { background: #e6e9f1; }
-.db-counts .is-progress { background: var(--sky); }
-.db-counts .is-done { background: #d9f2e2; }
+/* กล่องนับสถานะ: สีไล่เฉดทึบตามสถานะ ตัวหนังสือสีเข้มโทนเดียวกับกล่อง */
+.db-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.db-counts li {
+  display: grid; padding: 14px 16px; border-radius: 16px; font-size: 13px; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .6);
+}
+.db-counts strong { font-size: 26px; line-height: 1.2; }
+.db-counts .is-pending { background: linear-gradient(160deg, #b9c0e6, #e3e6f6); color: #2f3766; box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 10px 20px -14px #5d67a8; }
+.db-counts .is-progress { background: linear-gradient(160deg, #8fc9cf, #d8eef0); color: #1f4f54; box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 10px 20px -14px #4a858b; }
+.db-counts .is-done { background: linear-gradient(160deg, #8fd6aa, #ddf3e4); color: #1e5a37; box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 10px 20px -14px #3f9a63; }
 .db-rows li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; }
 
-.db-bookings { display: grid; gap: 12px; }
-.db-bookings li { display: flex; gap: 12px; align-items: center; }
-.db-date { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 12px; background: var(--sky); color: var(--ink); font-size: 12px; }
-.db-date strong { font-size: 18px; line-height: 1; }
+/* การจองที่จะถึง: บัตรจอง ช่องวันที่สีตามสถานะ + เส้นประคั่นเหมือนรอยฉีก */
+.db-tickets { display: grid; gap: 10px; }
+.db-ticket { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; color: var(--ink) !important; text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+.db-ticket:hover { border-color: var(--focus); box-shadow: 0 8px 20px -14px rgb(43 48 65 / .45); }
+.db-ticket-stub { display: grid; place-content: center; justify-items: center; width: 64px; padding: 10px 0; font-size: 12px; font-weight: 600; border-right: 2px dashed rgb(255 255 255 / .9); }
+.db-ticket-stub strong { font-size: 22px; line-height: 1.1; }
+.db-ticket.is-confirmed .db-ticket-stub { background: linear-gradient(160deg, #8fd6aa, #ddf3e4); color: #1e5a37; }
+.db-ticket.is-pending .db-ticket-stub { background: linear-gradient(160deg, #b9c0e6, #e3e6f6); color: #2f3766; }
+.db-ticket-body { display: grid; gap: 4px; align-content: center; min-width: 0; padding: 10px 14px; flex: 1; }
+.db-ticket-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.db-ticket-add { display: flex; justify-content: center; align-items: center; min-height: 52px; border: 1.5px dashed #b6c6c9; border-radius: 16px; color: var(--ink-soft) !important; font-weight: 600; text-decoration: none; }
+.db-ticket-add:hover { border-color: var(--focus); color: var(--focus) !important; background: var(--field); }
+@media (prefers-reduced-motion: reduce) { .db-ticket { transition: none; } }
 
-.db-news { display: grid; gap: 12px; }
-.db-tag { display: inline-block; margin-bottom: 4px; padding: 2px 8px; border-radius: 6px; background: var(--field); font-size: 12px; }
-.db-tag.is-urgent { background: var(--danger-bg); color: var(--danger); }
-
-.db-notes { display: grid; gap: 10px; }
-.db-notes li { padding-left: 16px; position: relative; }
-.db-notes li::before { content: ''; position: absolute; left: 0; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
-.db-notes li.is-unread::before { background: var(--focus); }
+/* ข่าวจากนิติบุคคล: ข่าวด่วนมีแถบแดงด้านซ้ายและพื้นชมพูอ่อน ข่าวอื่นคั่นด้วยเส้นบาง */
+.db-news { display: grid; }
+.db-news li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--line); }
+.db-news li:first-child { border-top: 0; padding-top: 0; }
+.db-news li.is-urgent { margin-bottom: 4px; padding: 12px 14px; border: 0; border-left: 4px solid var(--danger); border-radius: 4px 12px 12px 4px; background: var(--danger-bg); }
+.db-news li.is-urgent + li { border-top: 0; }
+.db-news li.is-urgent p { font-weight: 600; }
+.db-news-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.db-news-meta time { font-size: 13px; }
+.db-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.db-tag.is-urgent { background: #fff; color: var(--danger); }
+.db-tag.is-maintenance { background: var(--sky); color: #1f4f54; }
+.db-tag.is-event { background: #d9f2e2; color: #1e5a37; }
 
 @media (min-width: 720px) {
   .db-grid { grid-template-columns: 1fr 1fr; }

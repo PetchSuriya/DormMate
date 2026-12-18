@@ -1,0 +1,35 @@
+/* กระดิ่งใน sidebar (พื้นเข้ม) + แผงการแจ้งเตือน */
+.nt { margin-left: auto; }
+.nt-bell { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #fff; cursor: pointer; }
+.nt-bell:hover, .nt-bell[aria-expanded='true'] { background: var(--primary); }
+.nt-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--facade); color: var(--ink); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+
+/* position: fixed เพื่อหลุดจาก sidebar ที่ตั้ง overflow: hidden ไว้ */
+.nt-panel { position: fixed; z-index: 50; top: 68px; left: 12px; right: 12px; display: grid; gap: 10px; max-height: calc(100svh - 84px); overflow: auto; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 18px 40px rgb(43 48 65 / .22); }
+.nt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.nt-head h2 { font-size: 17px; }
+.nt-readall { border: 0; background: none; padding: 0; color: var(--focus); font: inherit; font-size: 14px; cursor: pointer; }
+.nt-readall:hover { text-decoration: underline; }
+
+.nt-list { display: grid; gap: 6px; }
+.db .nt-note { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; color: var(--ink); text-decoration: none; position: relative; }
+.nt-note:hover { background: var(--field); }
+.nt-note.is-unread { background: #eaf5f1; }
+.nt-note.is-unread::after { content: ''; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--focus); }
+.nt-note.is-unread .nt-text { font-weight: 600; }
+.nt-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; }
+.nt-icon .db-icon { width: 20px; height: 20px; }
+.nt-note.is-parcel .nt-icon { background: #fff3c9; color: #7a5a00; }
+.nt-note.is-repair .nt-icon { background: var(--sky); color: #1f4f54; }
+.nt-note.is-booking .nt-icon { background: #d9f2e2; color: #1e5a37; }
+.nt-body { display: grid; gap: 2px; padding-right: 18px; }
+.nt-when { color: var(--ink-soft); font-size: 13px; }
+
+@media (min-width: 1024px) {
+  /* แผงโผล่ข้าง sidebar ตรงแนวกระดิ่ง */
+  .nt-panel { top: 16px; left: 288px; right: auto; width: 380px; }
+  .is-collapsed .nt-panel { left: 88px; }
+  /* sidebar ย่อ: กระดิ่งลงไปอยู่ใต้ปุ่มเมนู */
+  .is-collapsed .db-side-top { flex-direction: column; }
+  .is-collapsed .nt { margin-left: 0; }
+}

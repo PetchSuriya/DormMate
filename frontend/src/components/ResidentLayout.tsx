@@ -5,6 +5,7 @@ import { waitingCount } from '../api/parcel.ts'
 import type { User } from '../api/types.ts'
 import { Icon } from './Icon.tsx'
 import { ICON } from './icons.ts'
+import Notifications from './Notifications.tsx'
 import './ResidentLayout.css'
 
 const MENU = [
@@ -69,6 +70,7 @@ export default function ResidentLayout() {
             <Icon d={ICON.list} />
           </button>
           <img className="db-brand" src="/logo-light.png" alt="DormMate" width="152" height="32" />
+          <Notifications />
         </div>
         <nav id="db-nav" aria-label="เมนูหลัก">
           <ul className="db-menu">

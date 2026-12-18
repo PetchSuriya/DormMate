@@ -1,5 +1,4 @@
 /* หน้าแจ้งซ่อม (รายการ / ฟอร์ม / รายละเอียด) — โครงพื้นฐาน ดีไซน์จริงทำทีหลัง */
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .rp-back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; font-size: 14px; text-decoration: none; }
 .rp-back .db-icon { width: 18px; height: 18px; }
