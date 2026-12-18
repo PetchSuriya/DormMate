@@ -1,0 +1,51 @@
+/* โครงร่วมของหน้าลูกบ้าน (sidebar + พื้นที่เนื้อหา) — ดีไซน์จริงทำทีหลัง */
+.db { min-height: 100svh; background: var(--field); }
+.db h1, .db h2, .db p { margin: 0; }
+.db h1 { font-size: 26px; }
+.db h2 { font-size: 17px; }
+.db ul { list-style: none; margin: 0; padding: 0; }
+.db a { color: var(--focus); }
+.db-muted { color: var(--ink-soft); font-size: 14px; }
+.db-state { padding: 24px; }
+
+/* sidebar: มือถือเป็นแถบบน กดปุ่ม list เพื่อเปิดเมนู */
+.db-side { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--ink); color: #fff; }
+.db-side-top { display: flex; align-items: center; gap: 10px; }
+.db-toggle { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #fff; cursor: pointer; }
+.db-toggle:hover { background: var(--primary); }
+.db-brand { font-weight: 700; font-size: 20px; white-space: nowrap; }
+.db-icon { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.db-menu { display: grid; gap: 4px; }
+.db-menu a { display: flex; align-items: center; gap: 12px; padding: 10px 9px; border-radius: 10px; color: #dfe3ec; text-decoration: none; white-space: nowrap; }
+.db-menu a:hover { background: var(--primary); color: #fff; }
+.db-menu a.active { background: var(--facade); color: var(--ink); font-weight: 600; }
+.db-menu a.active .db-badge { background: var(--ink); color: var(--facade); }
+.db-badge { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--facade); color: var(--ink); font-size: 12px; font-weight: 700; text-align: center; }
+.db-me { padding-top: 12px; border-top: 1px solid var(--primary); }
+.db-side .db-muted { color: #aab1c3; }
+.db-logout { margin-top: 10px; width: 100%; min-height: 40px; border: 1px solid #f08a93; border-radius: 10px; background: transparent; color: #f6a3aa; font: inherit; cursor: pointer; }
+
+.is-collapsed nav, .is-collapsed .db-me { display: none; }
+
+.db-main { display: grid; gap: 16px; align-content: start; min-width: 0; padding: 20px 16px 40px; }
+.db-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.db-actions { display: flex; align-items: center; gap: 8px; }
+.db-bell { position: relative; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--primary); cursor: pointer; }
+.db-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--focus); box-shadow: 0 0 0 2px var(--surface); }
+.db-btn { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1.5px solid var(--primary); border-radius: 12px; color: var(--primary) !important; text-decoration: none; font-weight: 600; }
+.db-btn-primary { background: var(--primary); color: #fff !important; }
+.db-card { display: grid; gap: 14px; align-content: start; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+
+@media (min-width: 1024px) {
+  .db { display: grid; grid-template-columns: 248px 1fr; transition: grid-template-columns .2s; }
+  .db.is-collapsed { grid-template-columns: 76px 1fr; }
+  .db-side { position: sticky; top: 0; height: 100svh; overflow: hidden; border-bottom: 0; }
+  /* ย่อแล้วเหลือแต่ไอคอน */
+  .is-collapsed nav { display: block; }
+  .is-collapsed .db-brand, .is-collapsed .db-label { display: none; }
+  .is-collapsed .db-menu a { position: relative; justify-content: center; }
+  .is-collapsed .db-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 0 4px; font-size: 10px; }
+  .db-me { margin-top: auto; }
+  .db-me-name { font-weight: 600; }
+  .db-main { padding: 28px 32px 48px; }
+}

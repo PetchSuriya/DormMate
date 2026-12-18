@@ -1,0 +1,77 @@
+/* หน้าแจ้งซ่อม (รายการ / ฟอร์ม / รายละเอียด) — โครงพื้นฐาน ดีไซน์จริงทำทีหลัง */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.rp-back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; font-size: 14px; text-decoration: none; }
+.rp-back .db-icon { width: 18px; height: 18px; }
+.rp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.db-btn:disabled { opacity: .6; cursor: wait; }
+button.db-btn { background: var(--surface); font: inherit; font-weight: 600; cursor: pointer; }
+button.db-btn-primary { background: var(--primary); }
+
+/* ป้ายสถานะ — สีเดียวกับกล่องนับในหน้าแรก */
+.rp-status { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.rp-status.is-pending { background: #e6e9f1; color: var(--primary); }
+.rp-status.is-in_progress { background: var(--sky); color: #2f5f64; }
+.rp-status.is-done { background: #d9f2e2; color: #2c6b45; }
+.rp-status.is-cancelled { background: #eef0f2; color: var(--ink-soft); }
+.rp-status-lg { align-self: start; padding: 6px 14px; font-size: 14px; }
+
+/* รายการ */
+.rp-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.rp-tab { flex: none; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.rp-tab:hover { border-color: var(--focus); }
+.rp-tab[aria-pressed='true'] { border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 600; }
+.rp-table-wrap { padding: 0; overflow-x: auto; }
+.rp-table { width: 100%; min-width: 640px; border-collapse: collapse; }
+.rp-table th { padding: 12px 18px; background: var(--field); color: var(--ink-soft); font-size: 13px; font-weight: 500; text-align: left; }
+.rp-table td { padding: 14px 18px; border-top: 1px solid var(--line); }
+.rp-no { font-weight: 600; white-space: nowrap; }
+.rp-empty { justify-items: start; }
+
+/* ฟอร์ม */
+.rp-form { max-width: 720px; gap: 20px; }
+.rp-who { display: flex; gap: 32px; margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--field); }
+.rp-who dt, .rp-facts dt { color: var(--ink-soft); font-size: 13px; }
+.rp-who dd, .rp-facts dd { margin: 0; font-weight: 600; }
+.rp-field { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.rp-field > label, .rp-field legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.rp-field input:not([type='radio']), .rp-field textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-field); background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
+.rp-field [aria-invalid='true'] { border-color: var(--danger) !important; }
+.rp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rp-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 99px; cursor: pointer; }
+.rp-chip:has(input:checked) { border-color: var(--focus); background: var(--sky); font-weight: 600; }
+.rp-chip input { accent-color: var(--focus); }
+.rp-error { color: var(--danger); font-size: 14px; }
+
+.rp-done { max-width: 560px; justify-items: start; }
+.rp-done-mark { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--facade); color: var(--ink); }
+.rp-done-mark .db-icon { width: 28px; height: 28px; stroke-width: 2.4; }
+
+/* รายละเอียด */
+.rp-detail { display: grid; gap: 16px; }
+.rp-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0; }
+.rp-full { grid-column: 1 / -1; }
+.rp-text { font-weight: 400 !important; white-space: pre-wrap; }
+.rp-note { padding: 10px 14px; border-radius: 10px; background: var(--field); }
+.rp-btn-danger { border-color: var(--danger) !important; color: var(--danger) !important; }
+.rp-btn-danger-solid { border-color: var(--danger) !important; background: var(--danger) !important; color: #fff !important; }
+
+.rp-timeline { display: grid; margin: 0; padding: 0; list-style: none; }
+.rp-timeline li { position: relative; padding: 0 0 22px 30px; color: var(--ink-soft); }
+.rp-timeline li::before { content: ''; position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); }
+.rp-timeline li:not(:last-child)::after { content: ''; position: absolute; left: 8px; top: 22px; bottom: 2px; width: 2px; background: var(--line); }
+.rp-timeline li.is-past, .rp-timeline li.is-current { color: var(--ink); }
+.rp-timeline li.is-past::before { border-color: var(--focus); background: var(--focus); }
+.rp-timeline li.is-past::after { background: var(--focus); }
+.rp-timeline li.is-current::before { border-color: var(--focus); background: var(--facade); box-shadow: 0 0 0 4px var(--sky); }
+.rp-timeline li.is-current.is-cancelled::before { border-color: var(--ink-soft); background: var(--line); box-shadow: none; }
+.rp-timeline li.is-current p { font-weight: 600; }
+
+.rp-dialog { width: min(440px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 18px; color: var(--ink); }
+.rp-dialog::backdrop { background: rgb(43 48 65 / .5); }
+.rp-dialog > * + * { margin-top: 12px !important; }
+.rp-dialog .rp-actions { justify-content: flex-end; margin-top: 20px !important; }
+
+@media (min-width: 1024px) {
+  .rp-detail { grid-template-columns: 1.6fr 1fr; align-items: start; }
+}

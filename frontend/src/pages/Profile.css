@@ -1,0 +1,9 @@
+/* หน้าโปรไฟล์ — โครงพื้นฐาน ดีไซน์จริงทำทีหลัง (ใช้ฟอร์ม/dialog จาก Repairs.css) */
+.pf-head { display: flex; align-items: center; gap: 18px; max-width: 760px; }
+.pf-head h2 { font-size: 22px; }
+.pf-avatar { display: grid; place-items: center; flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--facade); color: var(--ink); font-size: 30px; font-weight: 700; }
+.pf-card { max-width: 760px; }
+.pf-facts { grid-template-columns: 1fr 1fr; }
+.pf-hint { margin-top: -8px !important; font-size: 13px; }
+.pf-logout { margin-left: auto; }
+.pf-saved { max-width: 760px; padding: 12px 18px; border-radius: 14px; border-left: 5px solid var(--focus); background: #d9f2e2; font-weight: 600; }
