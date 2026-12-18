@@ -66,7 +66,7 @@ export default function LoginPage() {
       <main className="login-sheet">
         <div className="login-inner">
           <Link to="/" className="login-brand" aria-label="DormMate กลับหน้าแรก">
-            DormMate
+            <img src="/logo.png" alt="" width="240" height="51" />
           </Link>
           <h1>เข้าสู่ระบบ</h1>
           <p className="login-lead">แจ้งซ่อมและติดตามคำร้องของห้องคุณได้จากที่นี่</p>

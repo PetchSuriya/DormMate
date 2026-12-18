@@ -68,7 +68,7 @@ export default function ResidentLayout() {
           >
             <Icon d={ICON.list} />
           </button>
-          <span className="db-brand">DormMate</span>
+          <img className="db-brand" src="/logo-light.png" alt="DormMate" width="152" height="32" />
         </div>
         <nav id="db-nav" aria-label="เมนูหลัก">
           <ul className="db-menu">

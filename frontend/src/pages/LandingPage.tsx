@@ -97,8 +97,8 @@ export default function LandingPage() {
   return (
     <div className="lp">
       <header className="lp-nav lp-wrap">
-        <Link to="/" className="lp-brand lp-brand-light">
-          DormMate
+        <Link to="/" className="lp-brand">
+          <img src="/logo-light.png" alt="DormMate" width="180" height="38" />
         </Link>
         <nav className="lp-links" aria-label="เมนูหลัก">
           <a href="#features">ฟีเจอร์</a>
@@ -242,7 +242,7 @@ export default function LandingPage() {
       <footer className="lp-footer">
         <div className="lp-wrap lp-footer-grid">
           <div>
-            <p className="lp-brand lp-brand-light">DormMate</p>
+            <p className="lp-brand"><img src="/logo-light.png" alt="DormMate" width="180" height="38" /></p>
             <p>ระบบแจ้งซ่อมสำหรับคอนโดและหอพัก</p>
           </div>
           <div>
