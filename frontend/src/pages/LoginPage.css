@@ -1,0 +1,219 @@
+/* มือถือก่อน: ตึกเป็นแถบด้านบน ฟอร์มเป็นแผ่นที่ซ้อนขึ้นมา */
+.login {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--sky);
+}
+
+.login-art {
+  height: clamp(190px, 32vh, 300px);
+  flex: none;
+  overflow: hidden;
+}
+
+.login-sheet {
+  flex: 1;
+  position: relative;
+  margin-top: calc(var(--radius-sheet) * -1);
+  background: var(--surface);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  padding: 32px max(20px, env(safe-area-inset-left)) max(32px, env(safe-area-inset-bottom));
+}
+
+.login-inner {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.login-brand {
+  width: fit-content;
+  text-decoration: none;
+  margin: 0 0 20px;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.login-brand::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background: url('/favicon.svg') center / contain no-repeat;
+}
+
+.login h1 {
+  margin: 0;
+  font-size: clamp(28px, 7vw, 36px);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.login-lead {
+  margin: 8px 0 28px;
+  color: var(--ink-soft);
+}
+
+.login-alert {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: var(--radius-field);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  font-size: 16px; /* ไม่ให้ iOS ซูมตอนแตะช่อง */
+  background: var(--field);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-field);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.field input:focus {
+  outline: none;
+  background: var(--surface);
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgb(47 127 209 / 0.2);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  margin: 6px 0 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap input {
+  padding-right: 76px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  min-width: 64px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: #e3eff0;
+}
+
+.login-submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--primary);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.login-submit:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.login-submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.login-help {
+  margin: 20px 0 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.login-dev {
+  margin-top: 28px;
+  padding: 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-field);
+}
+
+.login-dev p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.login-dev div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.login-dev button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.login-dev button:hover {
+  border-color: var(--primary);
+}
+
+/* คอม: ตึกซ้ายเต็มความสูง ฟอร์มขวา */
+@media (min-width: 900px) {
+  .login {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(440px, 1fr);
+    background: var(--surface);
+  }
+
+  .login-art {
+    height: 100vh;
+    position: sticky;
+    top: 0;
+  }
+
+  .login-sheet {
+    margin-top: 0;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    padding: 48px clamp(32px, 6vw, 96px);
+  }
+}

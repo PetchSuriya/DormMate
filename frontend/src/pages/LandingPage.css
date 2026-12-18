@@ -1,0 +1,573 @@
+/* หน้าแรก: มือถือก่อน แล้วขยายเป็นหลายคอลัมน์ที่ 720px / 1024px */
+.lp {
+  --mint: var(--facade);
+  --teal: var(--focus);
+  background: var(--surface);
+}
+
+.lp-wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+}
+
+.lp h1,
+.lp h2,
+.lp h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+.lp h2 {
+  font-size: clamp(24px, 4.5vw, 34px);
+  font-weight: 700;
+}
+
+/* บรรทัดที่สองของหัวข้อใหญ่ เป็นสีเทียลบนพื้นขาว / มิ้นต์บนพื้นเข้ม */
+.lp h1 span,
+.lp h2 span {
+  display: block;
+  color: var(--teal);
+}
+
+.lp p {
+  margin: 0;
+}
+
+.lp a {
+  color: inherit;
+}
+
+/* ---------- ปุ่ม ---------- */
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+
+.lp .lp-btn-mint {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.lp .lp-btn-mint:hover {
+  background: #b4e4c6;
+}
+
+.lp .lp-btn-ghost {
+  border: 1.5px solid rgb(255 255 255 / 0.45);
+  color: #fff;
+}
+
+.lp .lp-btn-ghost:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+/* ---------- เมนูบน: ลอยอยู่บนรูปส่วนบนสุด ---------- */
+.lp-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.lp .lp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.lp-brand::before {
+  content: '';
+  width: 26px;
+  height: 26px;
+  background: url('/favicon.svg') center / contain no-repeat;
+}
+
+/* มือถือซ่อนลิงก์ในหน้า เหลือแค่โลโก้กับปุ่มเข้าสู่ระบบ */
+.lp-links {
+  display: none;
+}
+
+/* ---------- ส่วนบนสุด: รูปเต็มจอ ไล่เงาเข้มให้อ่านข้อความออก ---------- */
+.lp-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: min(720px, 100svh);
+  padding: 120px 0 150px;
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgb(43 48 65 / 0.88) 0%, rgb(43 48 65 / 0.6) 55%, rgb(43 48 65 / 0.35) 100%),
+    url('/hero-condo.jpg') 80% center / cover,
+    var(--ink);
+}
+
+.lp-hero h1 {
+  font-size: clamp(36px, 7vw, 66px);
+  font-weight: 700;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.25);
+}
+
+.lp-hero h1 span {
+  color: var(--mint);
+}
+
+.lp-hero-copy > p {
+  margin-top: 16px;
+  max-width: 28em;
+  color: #e4e8f0;
+}
+
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.lp-wave {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: clamp(56px, 9vw, 130px);
+  overflow: visible;
+}
+
+/* ---------- ส่วนทั่วไป ---------- */
+.lp-section {
+  padding-top: 64px;
+  padding-bottom: 8px;
+}
+
+.lp-head {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.lp-head p {
+  color: var(--ink-soft);
+  max-width: 30em;
+}
+
+/* ---------- ฟีเจอร์: แถวการ์ดเลื่อนแนวนอน ลากด้วยเมาส์ได้ ---------- */
+.lp-features {
+  list-style: none;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  /* เผื่อที่ด้านบนให้การ์ดลอยขึ้นได้โดยไม่โดนตัด */
+  margin: -16px -6px 0;
+  padding: 18px 6px 20px;
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.lp-features.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.lp-features li {
+  flex: 0 0 clamp(220px, 68vw, 260px);
+  scroll-snap-align: start;
+  padding: 28px 20px 30px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  text-align: center;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+
+/* เด้งขึ้นเฉพาะใบที่เมาส์ชี้ (จอสัมผัสไม่มี hover จึงไม่ค้าง) */
+@media (hover: hover) {
+  .lp-features li:hover {
+    transform: translateY(-10px);
+    border-color: var(--mint);
+    box-shadow: 0 16px 32px -12px rgb(43 48 65 / 0.28);
+  }
+}
+
+.lp-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--sky);
+  color: var(--teal);
+  margin-bottom: 12px;
+}
+
+.lp-features h3 {
+  font-size: 16px;
+}
+
+.lp-features p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.lp-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- แถบหมวดงานซ่อม ---------- */
+.lp-band {
+  margin-top: 64px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 40px 40px 0 0;
+}
+
+.lp-band-inner {
+  display: grid;
+  gap: 28px;
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+.lp-band p {
+  margin-top: 10px;
+  color: #d5dae6;
+}
+
+.lp-cats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 12px;
+}
+
+.lp-cats li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.lp-ring {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px solid var(--mint);
+  box-shadow: inset 0 0 0 5px var(--primary), inset 0 0 0 7px rgb(155 217 178 / 0.35);
+  color: var(--mint);
+}
+
+.lp-ring .lp-icon {
+  width: 28px;
+  height: 28px;
+}
+
+/* ---------- ตัวเลข ---------- */
+.lp-stats-wrap {
+  display: grid;
+  gap: 28px;
+}
+
+.lp-stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lp-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 16px;
+  border-left: 1.5px solid var(--line);
+}
+
+.lp-stats dd {
+  margin: 0;
+  font-size: clamp(30px, 6vw, 40px);
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
+.lp-stats dt {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* ---------- บทบาท ---------- */
+.lp-roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+
+/* กรอบรูปเปล่า รอใส่รูปจริง */
+.lp-photo {
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, rgb(74 133 139 / 0.08) 14px 28px),
+    var(--sky);
+  margin-bottom: 14px;
+}
+
+.lp-roles h3 {
+  font-size: 18px;
+}
+
+.lp-roles p {
+  margin-top: 4px;
+  color: var(--ink-soft);
+}
+
+/* ---------- ขั้นตอน ---------- */
+.lp-process {
+  margin-top: 64px;
+  display: grid;
+  gap: 32px;
+  padding: 36px 24px;
+  border-radius: 28px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.lp-process h2 span {
+  color: var(--mint);
+}
+
+.lp-process-copy p {
+  margin: 12px 0 24px;
+  color: #d5dae6;
+}
+
+.lp-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+  position: relative;
+}
+
+.lp-steps li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  column-gap: 14px;
+  position: relative;
+}
+
+/* เส้นประเชื่อมแต่ละขั้น */
+.lp-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 21px;
+  top: 48px;
+  bottom: -18px;
+  border-left: 2px dotted rgb(155 217 178 / 0.5);
+}
+
+.lp-step-no {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--mint);
+  color: var(--mint);
+  font-weight: 700;
+}
+
+.lp-steps h3 {
+  font-size: 17px;
+  align-self: end;
+}
+
+.lp-steps p {
+  font-size: 14px;
+  color: #c3c9d8;
+}
+
+/* ---------- ท้ายหน้า ---------- */
+.lp-footer {
+  margin-top: 64px;
+  background: var(--ink);
+  color: #c3c9d8;
+  padding: 48px 0 24px;
+}
+
+.lp-footer-grid {
+  display: grid;
+  gap: 28px;
+}
+
+.lp-footer h3 {
+  font-size: 15px;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.lp-footer a {
+  display: block;
+  padding: 2px 0;
+  text-decoration: none;
+}
+
+.lp-footer a:hover {
+  color: var(--mint);
+}
+
+.lp .lp-brand-light {
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.lp-copy {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  font-size: 13px;
+}
+
+/* ---------- แท็บเล็ต ---------- */
+@media (min-width: 720px) {
+  .lp-links {
+    display: flex;
+    gap: 28px;
+  }
+
+  .lp-links a {
+    text-decoration: none;
+    color: rgb(255 255 255 / 0.85);
+    font-weight: 500;
+  }
+
+  .lp-links a:hover {
+    color: var(--mint);
+  }
+
+  .lp-cats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .lp-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lp-roles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lp-footer-grid {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+/* ---------- คอม ---------- */
+@media (min-width: 1024px) {
+  /* คอม: เงาไล่จากซ้าย ให้ตึกกับป้ายทางขวาเห็นชัด */
+  .lp-hero {
+    background:
+      linear-gradient(90deg, rgb(43 48 65 / 0.92) 0%, rgb(43 48 65 / 0.72) 38%, rgb(43 48 65 / 0.1) 72%),
+      url('/hero-condo.jpg') center / cover,
+      var(--ink);
+  }
+
+  .lp-head {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+
+  .lp-band-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+  }
+
+  .lp-stats-wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+  }
+
+  .lp-process {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+    padding: 48px;
+    border-radius: 36px 160px 36px 36px;
+  }
+
+  /* ขั้นตอนเรียงแนวนอน เส้นประวิ่งผ่านวงกลม */
+  .lp-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .lp-steps li {
+    grid-template-columns: 1fr;
+    align-content: start;
+    justify-items: center;
+    text-align: center;
+    row-gap: 6px;
+  }
+
+  .lp-step-no {
+    grid-row: auto;
+    background: var(--ink);
+    position: relative;
+    z-index: 1;
+  }
+
+  .lp-steps li:not(:last-child)::after {
+    left: calc(50% + 26px);
+    right: calc(-50% + 10px);
+    top: 21px;
+    bottom: auto;
+    border-left: 0;
+    border-top: 2px dotted rgb(155 217 178 / 0.5);
+  }
+
+  .lp-steps h3 {
+    align-self: auto;
+  }
+}
