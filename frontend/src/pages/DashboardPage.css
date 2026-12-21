@@ -48,11 +48,14 @@
   .db-hero { gap: 28px; padding: 36px; min-height: 300px; align-content: space-between; }
   .db-hero-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 46%; height: auto; margin: 0; border-radius: 100% 0 0 0 / 100% 0 0 0; background-position: 55% center; }
   .db-hero-copy { max-width: 52%; }
-  .db-glass-row { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .db-glass-row { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .db-tile { display: grid; gap: 2px; justify-content: stretch; padding: 16px 18px; border-radius: 18px; }
   .db-tile strong { font-size: 22px; text-align: left; }
   .db-tile small { display: block; }
 }
+@media (min-width: 1100px) { .db-glass-row { grid-template-columns: repeat(4, 1fr); } }
+/* บิลเกินกำหนด */
+.db-tile.is-late strong, .db-tile.is-late small { color: #a8243a; }
 
 .db-grid { display: grid; gap: 16px; }
 .db-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }

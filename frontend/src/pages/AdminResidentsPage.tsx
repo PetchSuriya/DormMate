@@ -4,6 +4,7 @@ import type { AdminContext } from '../components/AdminLayout.tsx'
 import { listRepairs } from '../api/api.ts'
 import { cancelActiveBookings, listAllBookings, renameBookingRoom, type Booking } from '../api/booking.ts'
 import { formatDate, localDate } from '../api/format.ts'
+import { renameBillRoom } from '../api/bill.ts'
 import { listAllParcels, renameParcelRoom, type Parcel } from '../api/parcel.ts'
 import {
   SIGNUP_ROLE_LABEL,
@@ -173,6 +174,7 @@ export default function AdminResidentsPage() {
       if (r.roomNo !== selected.roomNo) {
         // ข้อมูลที่ผูกด้วยเลขห้องย้ายตาม ไม่ให้พัสดุ/การจองค้างอยู่ใต้เลขเดิม
         renameParcelRoom(selected.roomNo, r.roomNo)
+        renameBillRoom(selected.roomNo, r.roomNo)
         renameBookingRoom(selected.roomNo, r.roomNo)
       }
       await reload()

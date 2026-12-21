@@ -15,7 +15,7 @@ export function localDate(dayOffset = 0) {
 }
 
 const parseDay = (day: string) => new Date(day + 'T00:00') // ไม่มี Z = เวลาเครื่อง
-const toDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const toDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 // เลื่อนวันที่ (YYYY-MM-DD) ไป n วัน
 export function addDays(day: string, n: number) {

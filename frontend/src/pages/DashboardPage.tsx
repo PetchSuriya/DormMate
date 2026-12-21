@@ -3,6 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { getDashboardSummary } from '../api/api.ts'
 import { NEWS_CATEGORY_LABEL, listResidentNews, type News } from '../api/news.ts'
+import { baht, dueText, isOverdue, owedSummary } from '../api/bill.ts'
 import { waitingCount } from '../api/parcel.ts'
 import { BOOKING_STATUS_LABEL, findArea, listMyBookings, slotLabel, type Booking } from '../api/booking.ts'
 import { formatDate, localDate } from '../api/format.ts'
@@ -52,6 +53,8 @@ export default function DashboardPage() {
   if (!summary || !room) return <p>กำลังโหลด…</p>
 
   const parcelsWaiting = waitingCount(user)
+  const owed = owedSummary(user)
+  const late = Boolean(owed.next && isOverdue(owed.next))
   const contract = room.contract ? contractInfo(room.contract) : null
   const recent = summary.recentRepairs.filter((r) => r.status === 'pending' || r.status === 'in_progress').slice(0, 3)
 
@@ -63,7 +66,7 @@ export default function DashboardPage() {
           <p className="db-hero-eyebrow">ห้อง {user.roomNo} · ชั้น {room.floor} · {ROLE_LABEL[user.role]}</p>
           <h1>สวัสดี คุณ{user.name.split(' ')[0]}</h1>
           <p className="db-hero-lead">
-            {parcelsWaiting > 0 ? `วันนี้มีพัสดุรอรับ ${parcelsWaiting} ชิ้นที่สำนักงานนิติบุคคล` : 'ห้องของคุณเรียบร้อยดี ไม่มีอะไรค้างรอ'}
+            {late ? `มีบิลเกินกำหนด ยอดค้างจ่าย ${baht(owed.total)}` : parcelsWaiting > 0 ? `วันนี้มีพัสดุรอรับ ${parcelsWaiting} ชิ้นที่สำนักงานนิติบุคคล` : owed.next ? `มีบิลรอจ่าย ${baht(owed.total)}` : 'ห้องของคุณเรียบร้อยดี ไม่มีอะไรค้างรอ'}
           </p>
           <div className="db-actions">
             <Link to="/repairs/new" className="db-btn db-btn-primary">+ แจ้งซ่อม</Link>
@@ -73,6 +76,14 @@ export default function DashboardPage() {
         <div className="db-hero-photo" />
 
         <ul className="db-glass-row">
+          <li>
+            {/* มีใบเดียวไปหน้าจ่ายเลย หลายใบไปหน้ารวม */}
+            <Link to={owed.count === 1 ? `/bills/${owed.next!.id}` : '/bills'} className={late ? 'db-glass db-tile is-late' : 'db-glass db-tile'}>
+              <span>บิลค้างจ่าย{owed.count > 1 && ` ${owed.count} ใบ`}</span>
+              <strong>{owed.next ? baht(owed.total) : 'ไม่มี'}</strong>
+              <small>{owed.next ? dueText(owed.next) : 'จ่ายครบทุกบิลแล้ว'}</small>
+            </Link>
+          </li>
           <li>
             <Link to="/parcels" className="db-glass db-tile">
               <span>พัสดุรอรับ</span>

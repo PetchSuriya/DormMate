@@ -214,7 +214,7 @@ export async function updateRoomInfo(oldNo: string, v: { roomNo: string; floor: 
   if (v.roomNo !== oldNo) {
     delete rooms[oldNo]
     rooms[v.roomNo] = r
-    // บัญชีและคำร้องของห้องย้ายตาม (พัสดุ/การจอง ให้ผู้เรียกย้ายด้วย renameParcelRoom / renameBookingRoom)
+    // บัญชีและคำร้องของห้องย้ายตาม (พัสดุ/การจอง/บิล ให้ผู้เรียกย้ายด้วย renameParcelRoom / renameBookingRoom / renameBillRoom)
     // shortcut: mock ผูกข้อมูลด้วยเลขห้อง — backend จริงควรผูกด้วย id ห้อง จะได้ไม่ต้องไล่แก้ทุกตาราง
     renameRoomInMock(oldNo, v.roomNo)
   }

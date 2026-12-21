@@ -17,11 +17,14 @@ import BookingDetailPage from './pages/BookingDetailPage.tsx'
 import ProfilePage from './pages/ProfilePage.tsx'
 import ParcelsPage from './pages/ParcelsPage.tsx'
 import ParcelDetailPage from './pages/ParcelDetailPage.tsx'
+import BillsPage from './pages/BillsPage.tsx'
+import BillDetailPage from './pages/BillDetailPage.tsx'
 import AdminLayout from './components/AdminLayout.tsx'
 import AdminDashboardPage from './pages/AdminDashboardPage.tsx'
 import AdminRepairsPage from './pages/AdminRepairsPage.tsx'
 import AdminParcelsPage from './pages/AdminParcelsPage.tsx'
 import AdminBookingsPage from './pages/AdminBookingsPage.tsx'
+import AdminBillsPage from './pages/AdminBillsPage.tsx'
 import AdminNewsPage from './pages/AdminNewsPage.tsx'
 import AdminNewsFormPage from './pages/AdminNewsFormPage.tsx'
 import AdminResidentsPage from './pages/AdminResidentsPage.tsx'
@@ -51,6 +54,8 @@ export default function App() {
           <Route path="/bookings/:id" element={<BookingDetailPage />} />
           <Route path="/parcels" element={<ParcelsPage />} />
           <Route path="/parcels/:id" element={<ParcelDetailPage />} />
+          <Route path="/bills" element={<BillsPage />} />
+          <Route path="/bills/:id" element={<BillDetailPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="/admin" element={<AdminLayout />}>
@@ -60,6 +65,7 @@ export default function App() {
           <Route path="parcels" element={<AdminParcelsPage />} />
           <Route path="parcels/new" element={<AdminParcelsPage />} />
           <Route path="bookings/:id?" element={<AdminBookingsPage />} />
+          <Route path="bills" element={<AdminBillsPage />} />
           <Route path="news" element={<AdminNewsPage />} />
           <Route path="news/new" element={<AdminNewsFormPage key="new" />} />
           <Route path="news/:id/edit" element={<AdminNewsFormPage key="edit" />} />
