@@ -6,7 +6,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-// RegisterRoutes ผูก URL ทั้ง 9 ตัวตาม api-spec
+// RegisterRoutes
 func RegisterRoutes(gateway HTTPGateway, app *fiber.App) {
 	api := app.Group("/api")
 	requireLogin := middlewares.SetJWtHeaderHandler() // 🔒
@@ -16,12 +16,12 @@ func RegisterRoutes(gateway HTTPGateway, app *fiber.App) {
 	auth := api.Group("/auth")
 	auth.Post("/login", gateway.Login)
 
-	// 2. Profile 🔒
+	// 2. Profile 
 	users := api.Group("/users", requireLogin)
 	users.Get("/me", gateway.GetMe)
 	users.Put("/me", gateway.UpdateMe)
 
-	// 3. Fix Request 🔒
+	// 3. Fix Request 
 	repairs := api.Group("/repairs", requireLogin)
 	repairs.Get("/", gateway.ListRepairs)
 	repairs.Post("/", gateway.CreateRepair)
@@ -29,6 +29,6 @@ func RegisterRoutes(gateway HTTPGateway, app *fiber.App) {
 	repairs.Patch("/:id/status", requireAdmin, gateway.ChangeRepairStatus)
 	repairs.Delete("/:id", gateway.CancelRepair)
 
-	// 4. Dashboard 🔒
+	// 4. Dashboard 
 	api.Get("/dashboard/summary", requireLogin, gateway.DashboardSummary)
 }

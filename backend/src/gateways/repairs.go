@@ -93,7 +93,7 @@ func (h *HTTPGateway) ChangeRepairStatus(c *fiber.Ctx) error {
 	return c.JSON(repair)
 }
 
-// DELETE /api/repairs/:id (ยกเลิก ไม่ลบจริง)
+// DELETE /api/repairs/:id 
 func (h *HTTPGateway) CancelRepair(c *fiber.Ctx) error {
 	actor, ok := middlewares.GetAuthUser(c)
 	if !ok {

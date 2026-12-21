@@ -28,7 +28,7 @@ var validStatuses = map[string]bool{
 	entities.StatusCancelled:  true,
 }
 
-// nextStatuses: จากสถานะนี้ เปลี่ยนเป็นอะไรได้บ้าง (done / cancelled เปลี่ยนต่อไม่ได้)
+
 var nextStatuses = map[string][]string{
 	entities.StatusPending:    {entities.StatusInProgress, entities.StatusCancelled},
 	entities.StatusInProgress: {entities.StatusDone, entities.StatusCancelled},

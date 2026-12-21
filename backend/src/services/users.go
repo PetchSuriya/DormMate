@@ -63,7 +63,7 @@ func (sv *usersService) GetMe(userID primitive.ObjectID) (*entities.User, error)
 	return user, err
 }
 
-// UpdateMe: PUT /users/me แก้ได้แค่ name กับ phone (phone = nil คือไม่แก้)
+// UpdateMe: PUT /users/me 
 func (sv *usersService) UpdateMe(userID primitive.ObjectID, name string, phone *string) (*entities.User, error) {
 	name = strings.TrimSpace(name)
 	if n := utf8.RuneCountInString(name); n < 2 || n > 100 {
