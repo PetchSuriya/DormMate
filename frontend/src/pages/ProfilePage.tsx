@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { useNavigate, useOutletContext } from 'react-router-dom'
-import { logout, updateMe } from '../api/api.ts'
+import { useOutletContext } from 'react-router-dom'
+import { updateMe } from '../api/api.ts'
 import { formatDate } from '../api/format.ts'
 import { changeEmail, changePassword, emailOf } from '../api/profile.ts'
+import MyActivity from '../components/MyActivity.tsx'
 import { ROLE_LABEL, type ResidentContext } from '../components/ResidentLayout.tsx'
 import './Repairs.css'
 import './Profile.css'
@@ -28,13 +29,11 @@ function Field({ id, label, error, ...input }: { id: string; label: string; erro
 
 export default function ProfilePage() {
   const { user, setUser } = useOutletContext<ResidentContext>()
-  const navigate = useNavigate()
   const [mode, setMode] = useState<Mode>('view')
   const [message, setMessage] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
-  const logoutRef = useRef<HTMLDialogElement>(null)
 
   // ฟอร์มแก้โปรไฟล์
   const [name, setName] = useState('')
@@ -120,11 +119,6 @@ export default function ProfilePage() {
     }
   }
 
-  function handleLogout() {
-    logout()
-    navigate('/')
-  }
-
   const actions = (label: string) => (
     <div className="rp-actions">
       <button type="submit" className="db-btn db-btn-primary" disabled={busy}>{busy ? 'กำลังบันทึก…' : label}</button>
@@ -133,7 +127,7 @@ export default function ProfilePage() {
   )
 
   return (
-    <>
+    <div className="pf-page">
       <header className="db-top">
         <div>
           <h1>โปรไฟล์</h1>
@@ -164,12 +158,11 @@ export default function ProfilePage() {
           <div className="rp-actions">
             <button type="button" className="db-btn db-btn-primary" onClick={() => open('edit')}>แก้ไขโปรไฟล์</button>
             <button type="button" className="db-btn" onClick={() => open('password')}>เปลี่ยนรหัสผ่าน</button>
-            <button type="button" className="db-btn rp-btn-danger pf-logout" onClick={() => logoutRef.current?.showModal()}>
-              ออกจากระบบ
-            </button>
           </div>
         </section>
       )}
+
+      {mode === 'view' && <MyActivity user={user} />}
 
       {mode === 'edit' && (
         <form ref={formRef} className="db-card rp-form pf-card" onSubmit={saveProfile} noValidate>
@@ -199,15 +192,6 @@ export default function ProfilePage() {
           {actions('เปลี่ยนรหัสผ่าน')}
         </form>
       )}
-
-      <dialog ref={logoutRef} className="rp-dialog" aria-labelledby="logout-title">
-        <h2 id="logout-title">ออกจากระบบ?</h2>
-        <p>คุณจะต้องเข้าสู่ระบบใหม่เพื่อใช้งาน DormMate</p>
-        <div className="rp-actions">
-          <button type="button" className="db-btn" onClick={() => logoutRef.current?.close()} autoFocus>อยู่ต่อ</button>
-          <button type="button" className="db-btn rp-btn-danger-solid" onClick={handleLogout}>ออกจากระบบ</button>
-        </div>
-      </dialog>
-    </>
+    </div>
   )
 }

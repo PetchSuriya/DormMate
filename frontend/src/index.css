@@ -64,3 +64,20 @@ input {
 
 /* ข้อความสำหรับโปรแกรมอ่านหน้าจอ มองไม่เห็นบนจอ */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ปุ่มทุกหน้า: ชี้เมาส์แล้วเด้งขึ้นและเป็นสีอ่อน เอาเมาส์ออกกลับเป็นปกติ
+   - ปุ่มที่กดไม่ได้ (disabled) ไม่เด้ง, จอสัมผัสไม่มี hover สีจะได้ไม่ค้าง
+   - ขึ้นต้นด้วย body และใช้ !important เพราะสีปุ่มเดิมของแต่ละหน้าใช้ !important */
+body :is(.db-btn, .ad-reject-btn, .db-logout, .lp-btn, .login-submit) { transition: transform .25s cubic-bezier(.34, 1.8, .64, 1), background-color .15s, color .15s, box-shadow .2s; }
+body :is(.db-btn, .ad-reject-btn, .db-logout, .lp-btn, .login-submit):not(:disabled):active { transform: scale(.98); }
+@media (hover: hover) {
+  body :is(.db-btn, .ad-reject-btn, .db-logout, .lp-btn, .login-submit):not(:disabled):hover:not(:active) { box-shadow: 0 10px 18px -10px rgb(43 48 65 / .45); transform: translateY(-3px) scale(1.04); }
+  /* ปุ่มเต็มความกว้าง: ขยายน้อยลง ไม่ให้ล้นกรอบ */
+  body :is(.db-logout, .login-submit, .ad-advance-btn):not(:disabled):hover:not(:active) { transform: translateY(-2px) scale(1.015); }
+  body .db-btn:not(:disabled):hover { background: #dcf0f2 !important; }
+  body :is(.db-btn-primary, .login-submit):not(:disabled):hover { background: #c5ebd3 !important; color: var(--ink) !important; }
+  body :is(.ad-btn-danger, .ad-btn-danger-solid, .rp-btn-danger, .rp-btn-danger-solid, .ad-reject-btn, .db-logout):not(:disabled):hover { background: #fbdfe2 !important; color: #a8243a !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body :is(.db-btn, .ad-reject-btn, .db-logout, .lp-btn, .login-submit) { transform: none !important; }
+}

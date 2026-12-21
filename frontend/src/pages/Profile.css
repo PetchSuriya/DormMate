@@ -1,9 +1,31 @@
 /* หน้าโปรไฟล์ — โครงพื้นฐาน ดีไซน์จริงทำทีหลัง (ใช้ฟอร์ม/dialog จาก Repairs.css) */
-.pf-head { display: flex; align-items: center; gap: 18px; max-width: 760px; }
+/* คอลัมน์เดียวกลางหน้า หัวข้อกับการ์ดชิดแนวเดียวกัน */
+.pf-page { display: grid; gap: 16px; width: 100%; max-width: 760px; margin: 0 auto; }
+.pf-head { display: flex; align-items: center; gap: 20px; padding: 24px; border-color: #c3dfd0; background: linear-gradient(120deg, #cdeedb, #e3f3f4 55%, #fff); }
 .pf-head h2 { font-size: 22px; }
-.pf-avatar { display: grid; place-items: center; flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--facade); color: var(--ink); font-size: 30px; font-weight: 700; }
-.pf-card { max-width: 760px; }
+.pf-avatar { display: grid; place-items: center; flex: none; width: 96px; height: 96px; border: 4px solid #fff; border-radius: 50%; background: linear-gradient(135deg, #1e6b45, #2a86b8); color: #fff; box-shadow: 0 8px 18px -10px rgb(43 48 65 / .5); font-size: 40px; font-weight: 700; }
+.pf-page .pf-card { max-width: none; }
 .pf-facts { grid-template-columns: 1fr 1fr; }
 .pf-hint { margin-top: -8px !important; font-size: 13px; }
-.pf-logout { margin-left: auto; }
-.pf-saved { max-width: 760px; padding: 12px 18px; border-radius: 14px; border-left: 5px solid var(--focus); background: #d9f2e2; font-weight: 600; }
+.pf-saved { padding: 12px 18px; border-radius: 14px; border-left: 5px solid var(--focus); background: #d9f2e2; font-weight: 600; }
+
+/* กิจกรรมของฉัน */
+.db .pf-acts { display: grid; margin: 0 -10px; }
+.pf-acts li + li { border-top: 1px solid var(--line); }
+.db .pf-act { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 12px 10px; border-radius: 12px; color: var(--ink); text-decoration: none; }
+.pf-act:hover { background: var(--field); }
+.pf-act:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+.pf-act-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; }
+.pf-act-icon .db-icon { width: 22px; height: 22px; }
+.pf-act-icon.is-repair { background: #e6e9f1; color: var(--primary); }
+.pf-act-icon.is-parcel { background: #fff3c9; color: #7a5a00; }
+.pf-act-icon.is-booking { background: var(--sky); color: #1f4f54; }
+.pf-act-text { display: grid; }
+.pf-act-label { font-weight: 600; }
+.pf-act-count { font-size: 22px; font-variant-numeric: tabular-nums; }
+.pf-act-count.is-zero { color: var(--ink-soft); font-weight: 400; }
+.pf-act-go .db-icon { display: block; width: 18px; height: 18px; color: var(--ink-soft); }
+@media (max-width: 479px) {
+  .pf-head { gap: 14px; padding: 18px; }
+  .pf-avatar { width: 76px; height: 76px; font-size: 32px; }
+}
