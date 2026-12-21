@@ -11,5 +11,22 @@ export const formatDateTime = (iso: string) =>
 export function localDate(dayOffset = 0) {
   const d = new Date()
   d.setDate(d.getDate() + dayOffset)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  return toDay(d)
+}
+
+const parseDay = (day: string) => new Date(day + 'T00:00') // ไม่มี Z = เวลาเครื่อง
+const toDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+// เลื่อนวันที่ (YYYY-MM-DD) ไป n วัน
+export function addDays(day: string, n: number) {
+  const d = parseDay(day)
+  d.setDate(d.getDate() + n)
+  return toDay(d)
+}
+
+// "พรุ่งนี้ · วันอังคารที่ 22 ธันวาคม"
+export function dayLabel(day: string) {
+  const near = { [localDate(-1)]: 'เมื่อวาน', [localDate(0)]: 'วันนี้', [localDate(1)]: 'พรุ่งนี้' }[day]
+  const full = parseDay(day).toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' })
+  return near ? `${near} · ${full}` : full
 }

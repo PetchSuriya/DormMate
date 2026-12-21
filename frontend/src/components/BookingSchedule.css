@@ -1,0 +1,34 @@
+/* ตารางเวลาของวัน (หน้าการจองฝั่งแอดมิน) — เขียว/เหลืองทองชุดเดียวกับกราฟหน้าภาพรวม */
+.bs { display: grid; gap: 12px; min-width: 0; }
+.bs-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.bs-nav { display: flex; align-items: center; gap: 6px; }
+.bs-step, .bs-today { min-height: 36px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.bs-step { display: grid; place-items: center; width: 36px; padding: 0; }
+.bs-step .db-icon { width: 16px; height: 16px; }
+.bs-today { padding: 0 12px; }
+.bs-step:hover, .bs-today:hover { border-color: var(--focus); }
+.bs-step:focus-visible, .bs-today:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+.bs-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; }
+.bs-table thead th { padding: 0; color: var(--ink-soft); font-size: 12px; font-weight: 400; text-align: left; }
+.bs-table thead th:first-child { width: 78px; }
+.bs-table th { position: relative; }
+.bs-table tbody th { padding: 0 4px 0 0; font-size: 12px; font-weight: 600; line-height: 1.3; text-align: left; }
+.bs-table td { position: relative; height: 38px; padding: 0; border-radius: 6px; background: var(--field); vertical-align: middle; }
+.bs-table td.is-closed, .bs-key.is-closed { background: repeating-linear-gradient(135deg, #e3e8ec 0 3px, #f4f6f7 3px 7px); }
+.bs-table tr.is-other { opacity: .6; }
+.bs-table tr.is-other:hover, .bs-table tr.is-other:focus-within { opacity: 1; }
+.db .bs-slot { display: grid; place-items: center; min-height: 38px; border-radius: 6px; font-size: 12px; font-weight: 700; text-decoration: none; }
+.bs-slot + .bs-slot { margin-top: 2px; }
+.db .bs-slot.is-confirmed, .db .bs-slot.is-used, .bs-key.is-confirmed { background: #0d7d62; color: #fff; }
+.db .bs-slot.is-pending, .bs-key.is-pending { background: #ffe9b8; color: #5c4400; box-shadow: inset 0 0 0 1.5px #c08410; }
+.bs-slot:hover { filter: brightness(.95); }
+.bs-slot[aria-current] { outline: 2.5px solid var(--ink); outline-offset: 1px; }
+.bs-slot:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+.db .bs-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
+.bs-legend li { display: flex; align-items: center; gap: 6px; }
+.db .bs-legend .db-muted { font-size: 12px; }
+.bs-key { width: 14px; height: 14px; border-radius: 4px; }
+
+@media (max-width: 719px) { .bs-table tr.is-other { display: none; } }

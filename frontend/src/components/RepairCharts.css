@@ -1,0 +1,42 @@
+/* กราฟหน้าภาพรวมนิติบุคคล — คู่สีผ่านการเช็กตาบอดสีแล้ว ถ้าเปลี่ยนต้องเช็กใหม่ */
+.ch-card { --ch-created: #c08410; --ch-done: #0d7d62; min-width: 0; gap: 10px; }
+.ch-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
+.ch-sample { padding: 2px 10px; border-radius: 99px; background: #eef0f2; color: var(--ink-soft); font-size: 12px; }
+.db .ch-legend { display: flex; gap: 16px; font-size: 13px; }
+.ch-legend li { display: flex; align-items: center; gap: 6px; }
+.ch-key { width: 10px; height: 10px; border-radius: 3px; }
+.ch-key.is-created, .ch-bar.is-created, .ch-tip .is-created { background: var(--ch-created); }
+.ch-key.is-done, .ch-bar.is-done, .ch-tip .is-done { background: var(--ch-done); }
+
+/* พื้นที่กราฟ: เว้นซ้ายให้เลขแกน เว้นล่างให้วันที่ */
+.ch-plot { position: relative; height: 190px; margin: 10px 0 26px 28px; }
+.ch-tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.ch-tick > span { position: absolute; right: 100%; padding-right: 8px; color: var(--ink-soft); font-size: 12px; line-height: 1; transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+.db .ch-weeks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.ch-week { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 2px; border-radius: 8px 8px 0 0; }
+.ch-week:hover { background: rgb(57 64 87 / .06); }
+.ch-week:focus-visible { outline: 2px solid var(--focus); }
+.ch-bar { width: min(20px, 34%); border-radius: 4px 4px 0 0; }
+.ch-week-label { position: absolute; top: calc(100% + 6px); color: var(--ink-soft); font-size: 12px; line-height: 1.2; white-space: nowrap; }
+.ch-tip { position: absolute; z-index: 5; bottom: calc(100% - 40px); left: 50%; display: none; gap: 2px; padding: 8px 12px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+/* ริมซ้าย/ขวา: ไม่ให้กล่องข้อความล้นการ์ด */
+.ch-week:nth-child(-n + 2) .ch-tip { left: 0; transform: none; }
+.ch-week:nth-last-child(-n + 2) .ch-tip { left: auto; right: 0; transform: none; }
+.ch-week:hover .ch-tip, .ch-week:focus-visible .ch-tip { display: grid; }
+.ch-tip i { display: inline-block; width: 12px; height: 4px; margin-right: 6px; border-radius: 2px; vertical-align: middle; outline: 1px solid rgb(255 255 255 / .6); }
+
+.ch-table { font-size: 14px; }
+.ch-table summary { width: fit-content; color: var(--focus); font-weight: 600; cursor: pointer; }
+.ch-table table { width: 100%; margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ch-table th, .ch-table td { padding: 6px 8px; border-top: 1px solid var(--line); font-weight: 400; text-align: right; }
+.ch-table th:first-child { text-align: left; }
+.ch-table thead th { border-top: 0; color: var(--ink-soft); }
+
+.db .ch-cats { display: grid; gap: 12px; margin-top: 6px; }
+.ch-cats li { display: grid; grid-template-columns: 28px 92px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 14px; }
+.ch-cat-track { display: flex; align-items: center; gap: 8px; padding-right: 28px; font-variant-numeric: tabular-nums; }
+.ch-cat-track b { margin-right: -28px; }
+.ch-cat-bar { flex: none; height: 14px; border-radius: 0 4px 4px 0; background: var(--primary); }
+
+/* มือถือ: วันที่ 8 ช่วงเบียดกัน แสดงเว้นช่วง (ครบใน tooltip และตาราง) */
+@media (max-width: 639px) { .ch-week:nth-last-child(even) .ch-week-label { display: none; } }

@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getDashboardSummary } from '../api/api.ts'
-import { BOOKING_STATUS_LABEL, findArea, listPendingBookings, slotLabel, type Booking } from '../api/booking.ts'
-import { formatDate, repairNo } from '../api/format.ts'
+import { BOOKING_STATUS_LABEL, findArea, listAllBookings, listPendingBookings, slotLabel, type Booking } from '../api/booking.ts'
+import { formatDate, localDate, repairNo } from '../api/format.ts'
 import { OVERDUE_DAYS, daysWaiting, listAllParcels, type Parcel } from '../api/parcel.ts'
+import { getRepairStats, type RepairStats } from '../api/repairStats.ts'
 import { occupancy } from '../api/room.ts'
 import { NEWS_CATEGORY_LABEL, audienceCount, listNews, type News } from '../api/news.ts'
 import { CATEGORY_LABEL, STATUS_LABEL, type DashboardSummary } from '../api/types.ts'
 import CategoryIcon from '../components/CategoryIcon.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
+import { CategoryChart, WeeklyChart } from '../components/RepairCharts.tsx'
 import './Repairs.css'
 import './Booking.css'
 import './Admin.css'
@@ -20,15 +22,19 @@ export default function AdminDashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [parcels, setParcels] = useState<Parcel[] | null>(null)
   const [bookings, setBookings] = useState<Booking[] | null>(null)
+  const [upcoming, setUpcoming] = useState(0) // การจองที่อนุมัติแล้วและยังไม่ถึงวันใช้
   const [news, setNews] = useState<News[] | null>(null)
+  const [repairStats, setRepairStats] = useState<RepairStats | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    Promise.all([getDashboardSummary(), listAllParcels(), listPendingBookings(), listNews()])
-      .then(([s, p, b, n]) => {
+    Promise.all([getDashboardSummary(), listAllParcels(), listPendingBookings(), listNews(), listAllBookings(), getRepairStats()])
+      .then(([s, p, b, n, all, rs]) => {
         setSummary(s)
         setParcels(p)
         setBookings(b)
+        setRepairStats(rs)
+        setUpcoming(all.filter((x) => x.status === 'confirmed' && x.date >= localDate(0)).length)
         // ข่าวที่เผยแพร่แล้ว 3 อันล่าสุด
         setNews(n.filter((x) => x.status === 'published').sort((x, y) => y.publishAt.localeCompare(x.publishAt)).slice(0, 3))
       })
@@ -36,17 +42,19 @@ export default function AdminDashboardPage() {
   }, [])
 
   if (error) return <p role="alert">{error}</p>
-  if (!summary || !parcels || !bookings || !news) return <p>กำลังโหลด…</p>
+  if (!summary || !parcels || !bookings || !news || !repairStats) return <p>กำลังโหลด…</p>
 
   const waiting = parcels.filter((p) => p.status === 'waiting')
   const overdue = waiting.filter((p) => daysWaiting(p) > OVERDUE_DAYS)
   const { occupied, total } = occupancy()
 
+  // part = ส่วนที่เติมในแถบ, rest = ส่วนที่เหลือ
   const stats = [
-    { to: '/admin/repairs', icon: ICON.repair, value: summary.repairs.pending, label: 'คำร้องรอดำเนินการ', tone: 'repair' },
-    { to: '/admin/parcels', icon: ICON.parcel, value: waiting.length, label: 'พัสดุรอรับ', tone: 'parcel' },
-    { to: '/admin/bookings', icon: ICON.calendar, value: bookings.length, label: 'การจองรออนุมัติ', tone: 'booking' },
-  ]
+    { to: '/admin/repairs', icon: ICON.repair, tone: 'repair', label: 'คำร้องรอดำเนินการ', value: summary.repairs.pending, part: ['รอรับเรื่อง', summary.repairs.pending], rest: ['กำลังซ่อม', summary.repairs.inProgress] },
+    { to: '/admin/parcels', icon: ICON.parcel, tone: 'parcel', label: 'พัสดุรอรับ', value: waiting.length, part: [`เกิน ${OVERDUE_DAYS} วัน`, overdue.length], rest: ['ยังไม่เกิน', waiting.length - overdue.length] },
+    { to: '/admin/bookings', icon: ICON.calendar, tone: 'booking', label: 'การจองรออนุมัติ', value: bookings.length, part: ['รออนุมัติ', bookings.length], rest: ['อนุมัติแล้ว', upcoming] },
+    { to: '/admin/residents', icon: ICON.room, tone: 'room', label: 'ห้องที่มีผู้อยู่', value: occupied, of: total, part: ['มีผู้อยู่', occupied], rest: ['ว่าง', total - occupied] },
+  ] satisfies { part: [string, number]; rest: [string, number]; [key: string]: unknown }[]
 
   return (
     <>
@@ -62,25 +70,22 @@ export default function AdminDashboardPage() {
       </header>
 
       <ul className="ad-stats">
-        {stats.map((s) => (
-          <li key={s.to}>
-            <Link to={s.to} className={`db-card ad-stat is-${s.tone}`}>
-              <span className="ad-stat-icon" aria-hidden="true"><Icon d={s.icon} /></span>
-              <strong className="ad-stat-value">{s.value}</strong>
-              <span className="ad-stat-label">{s.label}</span>
+        {stats.map(({ to, icon, tone, label, value, of, part, rest }) => (
+          <li key={to}>
+            <Link to={to} className={`ad-stat is-${tone}`}>
+              <span className="ad-stat-icon" aria-hidden="true"><Icon d={icon} /></span>
+              <span className="ad-stat-label">{label}</span>
+              <strong className="ad-stat-value">{value}{of && <small>/{of}</small>}</strong>
+              <span className="ad-meter" aria-hidden="true">
+                <span style={{ width: `${(part[1] / (part[1] + rest[1] || 1)) * 100}%` }} />
+              </span>
+              <span className="ad-stat-split">
+                <span>{part[0]} <b>{part[1]}</b></span>
+                <span>{rest[0]} <b>{rest[1]}</b></span>
+              </span>
             </Link>
           </li>
         ))}
-        <li>
-          <Link to="/admin/residents" className="db-card ad-stat is-room">
-            <span className="ad-stat-icon" aria-hidden="true"><Icon d={ICON.room} /></span>
-            <strong className="ad-stat-value">{occupied}<small>/{total}</small></strong>
-            <span className="ad-stat-label">ห้องที่มีผู้อยู่</span>
-            <span className="ad-meter" role="img" aria-label={`มีผู้อยู่ ${Math.round((occupied / total) * 100)}%`}>
-              <span style={{ width: `${(occupied / total) * 100}%` }} />
-            </span>
-          </Link>
-        </li>
       </ul>
 
       {overdue.length > 0 && (
@@ -95,30 +100,33 @@ export default function AdminDashboardPage() {
       )}
 
       <div className="ad-grid">
-        <section className="db-card ad-panel">
-          <div className="ad-panel-head">
-            <h2>คำร้องแจ้งซ่อมล่าสุด</h2>
-            <Link to="/admin/repairs">ดูทั้งหมด</Link>
-          </div>
-          <ul className="rp-list ad-list">
-            {summary.recentRepairs.map((r) => (
-              <li key={r.id}>
-                <Link to={`/admin/repairs/${r.id}`} className={`rp-row is-${r.status}`}>
-                  <CategoryIcon category={r.category} />
-                  <span className="rp-row-body">
-                    <span className="rp-row-title">{r.title}</span>
-                    <span className="rp-row-meta">ห้อง {r.roomNo} · {CATEGORY_LABEL[r.category]} · {repairNo(r.id)}</span>
-                  </span>
-                  <span className="rp-row-side">
-                    <span className="rp-row-date">{formatDate(r.createdAt)}</span>
-                    <span><span className={`rp-status is-${r.status}`}>{STATUS_LABEL[r.status]}</span></span>
-                  </span>
-                  <span className="rp-row-go"><Icon d={ICON.next} /></span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className="ad-col">
+          <section className="db-card ad-panel">
+            <div className="ad-panel-head">
+              <h2>คำร้องแจ้งซ่อมล่าสุด</h2>
+              <Link to="/admin/repairs">ดูทั้งหมด</Link>
+            </div>
+            <ul className="rp-list ad-list">
+              {summary.recentRepairs.map((r) => (
+                <li key={r.id}>
+                  <Link to={`/admin/repairs/${r.id}`} className={`rp-row is-${r.status}`}>
+                    <CategoryIcon category={r.category} />
+                    <span className="rp-row-body">
+                      <span className="rp-row-title">{r.title}</span>
+                      <span className="rp-row-meta">ห้อง {r.roomNo} · {CATEGORY_LABEL[r.category]} · {repairNo(r.id)}</span>
+                    </span>
+                    <span className="rp-row-side">
+                      <span className="rp-row-date">{formatDate(r.createdAt)}</span>
+                      <span><span className={`rp-status is-${r.status}`}>{STATUS_LABEL[r.status]}</span></span>
+                    </span>
+                    <span className="rp-row-go"><Icon d={ICON.next} /></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <WeeklyChart weeks={repairStats.weeks} />
+        </div>
 
         <div className="ad-col">
           <section className="db-card ad-panel">
@@ -146,28 +154,30 @@ export default function AdminDashboardPage() {
             )}
           </section>
 
-          <section className="db-card ad-panel">
-            <div className="ad-panel-head">
-              <h2>ข่าวที่ประกาศล่าสุด</h2>
-              <Link to="/admin/news">ดูทั้งหมด</Link>
-            </div>
-            <ul className="ad-news">
-              {news.map((n) => (
-                <li key={n.id}>
-                  <p className="ad-news-text">{n.urgent && <span className="ad-ntag is-urgent">ด่วน</span>} {n.title}</p>
-                  <p className="db-muted">{n.category && NEWS_CATEGORY_LABEL[n.category]} · {formatDate(n.publishAt)}</p>
-                  <div className="ad-read">
-                    <span className="ad-meter" aria-hidden="true">
-                      <span style={{ width: `${(n.readRooms / audienceCount(n.audience)) * 100}%` }} />
-                    </span>
-                    <span>เปิดอ่านแล้ว {n.readRooms}/{audienceCount(n.audience)} ห้อง</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <CategoryChart categories={repairStats.categories} />
         </div>
       </div>
+
+      <section className="db-card ad-panel">
+        <div className="ad-panel-head">
+          <h2>ข่าวที่ประกาศล่าสุด</h2>
+          <Link to="/admin/news">ดูทั้งหมด</Link>
+        </div>
+        <ul className="ad-news">
+          {news.map((n) => (
+            <li key={n.id}>
+              <p className="ad-news-text">{n.urgent && <span className="ad-ntag is-urgent">ด่วน</span>} {n.title}</p>
+              <p className="db-muted">{n.category && NEWS_CATEGORY_LABEL[n.category]} · {formatDate(n.publishAt)}</p>
+              <div className="ad-read">
+                <span className="ad-meter" aria-hidden="true">
+                  <span style={{ width: `${(n.readRooms / audienceCount(n.audience)) * 100}%` }} />
+                </span>
+                <span>เปิดอ่านแล้ว {n.readRooms}/{audienceCount(n.audience)} ห้อง</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   )
 }

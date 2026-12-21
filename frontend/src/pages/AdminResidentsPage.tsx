@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import type { AdminContext } from '../components/AdminLayout.tsx'
 import { listRepairs } from '../api/api.ts'
 import { cancelActiveBookings, listAllBookings, renameBookingRoom, type Booking } from '../api/booking.ts'
@@ -31,6 +31,7 @@ import {
   type RoomInfoField,
 } from '../api/room.ts'
 import type { Repair } from '../api/types.ts'
+import FloorMap from '../components/FloorMap.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
 import './Repairs.css'
@@ -62,6 +63,7 @@ export default function AdminResidentsPage() {
   const { refreshCounts } = useOutletContext<AdminContext>()
   const { roomNo } = useParams()
   const navigate = useNavigate()
+  const { key: navKey, state: navState } = useLocation()
   const [rooms, setRooms] = useState<Room[] | null>(null)
   const [signups, setSignups] = useState<Signup[]>([])
   const [repairs, setRepairs] = useState<Repair[]>([])
@@ -74,6 +76,7 @@ export default function AdminResidentsPage() {
   const [floor, setFloor] = useState(0)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const [view, setView] = useState<'table' | 'map'>('table')
 
   // แผงรายละเอียด: ดู / แก้ข้อมูลห้อง / แก้สัญญา
   const [mode, setMode] = useState<'view' | 'room' | 'contract'>('view')
@@ -111,6 +114,11 @@ export default function AdminResidentsPage() {
     setPanelError('')
     if (roomNo && !window.matchMedia('(min-width: 1200px)').matches) panelRef.current?.scrollIntoView({ block: 'start' })
   }, [roomNo])
+
+  // กด "ดูห้อง" จากการ์ดคำขอสมัคร: แผงอยู่ต่ำกว่าจอ เลื่อนไปให้เห็น (หลังแผงวาดเนื้อหาแล้ว)
+  useEffect(() => {
+    if (navState?.toPanel) panelRef.current?.scrollIntoView({ block: 'start' })
+  }, [navKey, navState])
 
   useEffect(() => {
     const d = dialogRef.current
@@ -245,11 +253,11 @@ export default function AdminResidentsPage() {
   if (error) return <p role="alert">{error}</p>
   if (!rooms) return <p>กำลังโหลด…</p>
 
-  const cards: { id: Filter; label: string; value: number; tone: string }[] = [
-    { id: 'all', label: 'ห้องทั้งหมด', value: all.length, tone: 'all' },
-    { id: 'occupied', label: 'มีผู้อยู่', value: all.filter(isOccupied).length, tone: 'occupied' },
-    { id: 'vacant', label: 'ห้องว่าง', value: all.filter((r) => !isOccupied(r)).length, tone: 'vacant' },
-    { id: 'ending', label: 'สัญญาเช่าใกล้หมด (30 วัน)', value: all.filter(isEnding).length, tone: 'ending' },
+  const cards: { id: Filter; label: string; value: number; icon: string }[] = [
+    { id: 'all', label: 'ห้องทั้งหมด', value: all.length, icon: ICON.building },
+    { id: 'occupied', label: 'มีผู้อยู่', value: all.filter(isOccupied).length, icon: ICON.users },
+    { id: 'vacant', label: 'ห้องว่าง', value: all.filter((r) => !isOccupied(r)).length, icon: ICON.room },
+    { id: 'ending', label: 'สัญญาเช่าใกล้หมด (30 วัน)', value: all.filter(isEnding).length, icon: ICON.clock },
   ]
   const act = selected ? activity(selected.roomNo) : null
   const moveOutInfo = dialog?.kind === 'moveOut' ? activity(dialog.room.roomNo) : null
@@ -276,24 +284,28 @@ export default function AdminResidentsPage() {
           <button
             key={c.id}
             type="button"
-            className={`db-card ad-rcard is-${c.tone}`}
+            className={`db-card ad-area is-${c.id}`}
             aria-pressed={filter === c.id}
             onClick={() => refilter(() => setFilter(c.id))}
           >
-            <span className="ad-stat-value">{c.value}</span>
-            <span className="ad-stat-label">{c.label}</span>
+            <span className="ad-area-icon" aria-hidden="true"><Icon d={c.icon} /></span>
+            <span className="ad-area-body">
+              <strong className="ad-rcard-value">{c.value}</strong>
+              <span className="ad-cell-sub">{c.label}</span>
+            </span>
           </button>
         ))}
       </div>
 
       {signups.length > 0 && (
-        <section className="db-card ad-panel ad-signups" aria-labelledby="su-title">
+        <section className="ad-signups" aria-labelledby="su-title">
           <h2 id="su-title">รออนุมัติสมัครสมาชิก ({signups.length})</h2>
           <ul className="ad-signup-list">
             {signups.map((s) => {
               const problem = signupProblem(s)
+              const roomFound = all.some((r) => r.roomNo === s.roomNo)
               return (
-                <li key={s.id} className="ad-signup">
+                <li key={s.id} className="db-card ad-signup">
                   <div className="ad-signup-who">
                     <p className="ad-signup-name">
                       คุณ{s.name} <span className={`ad-role is-${s.role}`}>ขอเป็น{SIGNUP_ROLE_LABEL[s.role]}</span>
@@ -307,15 +319,19 @@ export default function AdminResidentsPage() {
                     )}
                   </div>
                   <div className="ad-actions">
-                    <button
-                      type="button"
-                      className="db-btn db-btn-primary ad-pick-btn"
-                      disabled={Boolean(problem)}
-                      onClick={() => openDialog({ kind: 'approve', signup: s })}
-                    >
-                      อนุมัติ<span className="sr-only"> คุณ{s.name}</span>
-                    </button>
-                    <button type="button" className="db-btn ad-pick-btn ad-btn-danger" onClick={() => openDialog({ kind: 'reject', signup: s })}>
+                    {!problem ? (
+                      <button type="button" className="db-btn db-btn-primary ad-pick-btn" onClick={() => openDialog({ kind: 'approve', signup: s })}>
+                        อนุมัติ<span className="sr-only"> คุณ{s.name}</span>
+                      </button>
+                    ) : (
+                      // อนุมัติไม่ได้เพราะห้องไม่ว่าง: พาไปที่ห้องนั้นเพื่อจัดการก่อน
+                      roomFound && (
+                        <Link to={`/admin/residents/${s.roomNo}`} className="db-btn ad-pick-btn" state={{ toPanel: true }}>
+                          ดูห้อง {s.roomNo}
+                        </Link>
+                      )
+                    )}
+                    <button type="button" className="ad-reject-btn" onClick={() => openDialog({ kind: 'reject', signup: s })}>
                       ไม่อนุมัติ<span className="sr-only"> คุณ{s.name}</span>
                     </button>
                   </div>
@@ -328,6 +344,10 @@ export default function AdminResidentsPage() {
 
       <div className="ad-plist-bar">
         <div className="ad-nfilters">
+          <div className="ad-seg" role="group" aria-label="รูปแบบการแสดง">
+            <button type="button" aria-pressed={view === 'table'} onClick={() => setView('table')}><Icon d={ICON.list} />ตาราง</button>
+            <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}><Icon d={ICON.grid} />ผังห้อง</button>
+          </div>
           <label htmlFor="rs-floor" className="sr-only">ชั้น</label>
           <select id="rs-floor" className="ad-select" value={floor} onChange={(e) => refilter(() => setFloor(Number(e.target.value)))}>
             <option value={0}>ทุกชั้น</option>
@@ -343,59 +363,63 @@ export default function AdminResidentsPage() {
 
       <div className={selected ? 'ad-split has-panel ad-residents' : 'ad-split ad-residents'}>
         <div className="ad-rtable">
-          <div className="db-card ad-table-wrap">
-            {shown.length === 0 ? (
-              <p className="ad-table-empty">ไม่พบห้องที่ค้นหา</p>
-            ) : (
-              <table className="ad-table ad-btable">
-                <thead>
-                  <tr>
-                    <th scope="col">ห้อง</th>
-                    <th scope="col">ชั้น</th>
-                    <th scope="col">เจ้าของห้อง</th>
-                    <th scope="col">ผู้เช่า</th>
-                    <th scope="col">สถานะห้อง</th>
-                    <th scope="col">สัญญาสิ้นสุด</th>
-                    <th scope="col"><span className="sr-only">การจัดการ</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pageRows.map((r) => {
-                    const info = r.tenant && r.contract ? contractInfo(r.contract) : null
-                    return (
-                      <tr key={r.roomNo} className={r.roomNo === roomNo ? 'is-selected' : undefined} onClick={() => navigate(`/admin/residents/${r.roomNo}`)}>
-                        <td>
-                          <Link to={`/admin/residents/${r.roomNo}`} className="ad-no" aria-current={r.roomNo === roomNo ? 'true' : undefined} onClick={(e) => e.stopPropagation()}>
-                            {r.roomNo}
-                          </Link>
-                        </td>
-                        <td>{r.floor}</td>
-                        <td className="ad-nowrap">
-                          {r.owner ? r.owner.name : '–'}
-                          {r.owner?.livesHere && <span className="ad-cell-sub">อยู่เอง</span>}
-                        </td>
-                        <td className="ad-nowrap">{r.tenant ? r.tenant.name : '–'}</td>
-                        <td>
-                          {isOccupied(r) ? <span className="ad-rstatus is-occupied">มีผู้อยู่</span> : <span className="ad-rstatus is-vacant">ว่าง</span>}
-                        </td>
-                        <td className={info && info.state !== 'active' ? 'ad-overdue ad-nowrap' : 'ad-nowrap'}>
-                          {info ? formatDate(r.contract!.end) : '–'}
-                          {info && info.state === 'ending' && <span className="ad-cell-sub">เหลือ {info.daysLeft} วัน</span>}
-                          {info && info.state === 'expired' && <span className="ad-cell-sub">หมดแล้ว</span>}
-                        </td>
-                        <td>
-                          <Link to={`/admin/residents/${r.roomNo}`} className="db-btn ad-pick-btn" onClick={(e) => e.stopPropagation()} tabIndex={-1} aria-hidden="true">
-                            ดู
-                          </Link>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            )}
-          </div>
-          {pages > 1 && (
+          {view === 'map' ? (
+            <FloorMap rooms={all} shown={shown} floor={floor} selectedNo={roomNo} />
+          ) : (
+            <div className="db-card ad-table-wrap">
+              {shown.length === 0 ? (
+                <p className="ad-table-empty">ไม่พบห้องที่ค้นหา</p>
+              ) : (
+                <table className="ad-table ad-btable">
+                  <thead>
+                    <tr>
+                      <th scope="col">ห้อง</th>
+                      <th scope="col">ชั้น</th>
+                      <th scope="col">เจ้าของห้อง</th>
+                      <th scope="col">ผู้เช่า</th>
+                      <th scope="col">สถานะห้อง</th>
+                      <th scope="col">สัญญาสิ้นสุด</th>
+                      <th scope="col"><span className="sr-only">การจัดการ</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pageRows.map((r) => {
+                      const info = r.tenant && r.contract ? contractInfo(r.contract) : null
+                      return (
+                        <tr key={r.roomNo} className={r.roomNo === roomNo ? 'is-selected' : undefined} onClick={() => navigate(`/admin/residents/${r.roomNo}`)}>
+                          <td>
+                            <Link to={`/admin/residents/${r.roomNo}`} className="ad-no" aria-current={r.roomNo === roomNo ? 'true' : undefined} onClick={(e) => e.stopPropagation()}>
+                              {r.roomNo}
+                            </Link>
+                          </td>
+                          <td>{r.floor}</td>
+                          <td className="ad-nowrap">
+                            {r.owner ? r.owner.name : '–'}
+                            {r.owner?.livesHere && <span className="ad-cell-sub">อยู่เอง</span>}
+                          </td>
+                          <td className="ad-nowrap">{r.tenant ? r.tenant.name : '–'}</td>
+                          <td>
+                            {isOccupied(r) ? <span className="ad-rstatus is-occupied">มีผู้อยู่</span> : <span className="ad-rstatus is-vacant">ว่าง</span>}
+                          </td>
+                          <td className={info && info.state !== 'active' ? 'ad-overdue ad-nowrap' : 'ad-nowrap'}>
+                            {info ? formatDate(r.contract!.end) : '–'}
+                            {info && info.state === 'ending' && <span className="ad-cell-sub">เหลือ {info.daysLeft} วัน</span>}
+                            {info && info.state === 'expired' && <span className="ad-cell-sub">หมดแล้ว</span>}
+                          </td>
+                          <td>
+                            <Link to={`/admin/residents/${r.roomNo}`} className="db-btn ad-pick-btn" onClick={(e) => e.stopPropagation()} tabIndex={-1} aria-hidden="true">
+                              ดู
+                            </Link>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          )}
+          {view === 'table' && pages > 1 && (
             <nav className="ad-pager" aria-label="แบ่งหน้า">
               <button type="button" className="db-btn ad-pick-btn" disabled={curPage === 1} onClick={() => setPage(curPage - 1)}>ก่อนหน้า</button>
               <span aria-live="polite">หน้า {curPage} จาก {pages}</span>
@@ -406,7 +430,7 @@ export default function AdminResidentsPage() {
 
         <section ref={panelRef} className="db-card ad-panel ad-detail" aria-label="รายละเอียดห้อง">
           {!roomNo ? (
-            <p className="db-muted">กดเลขห้องในตารางเพื่อดูผู้อยู่ สัญญา และกิจกรรมของห้อง</p>
+            <p className="db-muted">กดเลขห้องเพื่อดูผู้อยู่ สัญญา และกิจกรรมของห้อง</p>
           ) : !selected ? (
             <p>ไม่พบห้อง {roomNo}</p>
           ) : (
