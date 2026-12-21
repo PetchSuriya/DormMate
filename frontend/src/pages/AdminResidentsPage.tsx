@@ -31,6 +31,7 @@ import {
   type Room,
   type RoomInfoField,
 } from '../api/room.ts'
+import { USE_MOCK } from '../api/mode.ts'
 import type { Repair } from '../api/types.ts'
 import FloorMap from '../components/FloorMap.tsx'
 import { Icon } from '../components/Icon.tsx'
@@ -467,6 +468,8 @@ export default function AdminResidentsPage() {
                         id={`rs-edit-${f}`}
                         inputMode={im}
                         maxLength={max}
+                        // ต่อ backend จริง: เปลี่ยนเลขห้องแล้วบัญชีลูกบ้านไม่ย้ายตาม จึงล็อกไว้
+                        readOnly={f === 'roomNo' && !USE_MOCK}
                         value={roomForm[f]}
                         onChange={(e) => {
                           const val = e.target.value.trim()
@@ -479,7 +482,7 @@ export default function AdminResidentsPage() {
                       {roomErrors[f] && <p id={`rs-edit-${f}-err`} className="rp-error">{roomErrors[f]}</p>}
                     </div>
                   ))}
-                  <p className="db-muted ad-hint">ค่าเช่าและรายละเอียดห้องให้เจ้าของห้องแก้เองในหน้าข้อมูลห้อง</p>
+                  <p className="db-muted ad-hint">{!USE_MOCK && 'เลขห้องยังแก้ไม่ได้ เพราะผูกกับบัญชีลูกบ้าน · '}ค่าเช่าและรายละเอียดห้องให้เจ้าของห้องแก้เองในหน้าข้อมูลห้อง</p>
                   {panelError && <p className="rp-error" role="alert">{panelError}</p>}
                   <div className="ad-dialog-actions">
                     <button type="button" className="db-btn" onClick={() => setMode('view')}>ยกเลิก</button>
@@ -620,7 +623,8 @@ export default function AdminResidentsPage() {
               <>
                 <h2 id="rs-dlg-title">ย้ายคุณ{dialog.room.tenant?.name}ออกจากห้อง {dialog.room.roomNo}?</h2>
                 <p>
-                  บัญชีนี้จะเข้าใช้งานไม่ได้{dialog.room.owner?.livesHere ? ' ห้องยังมีเจ้าของอยู่เอง' : ' และห้องจะกลับเป็นว่าง'}
+                  {USE_MOCK && 'บัญชีนี้จะเข้าใช้งานไม่ได้ '}{dialog.room.owner?.livesHere ? 'ห้องยังมีเจ้าของอยู่เอง' : `${USE_MOCK ? 'และ' : ''}ห้องจะกลับเป็นว่าง`}
+                  {!USE_MOCK && ' · บัญชีผู้เช่ายังเข้าสู่ระบบได้ ต้องปิดบัญชีแยกต่างหาก'}
                 </p>
                 {(moveOutInfo.bills > 0 || moveOutInfo.parcels > 0 || moveOutInfo.bookings > 0) && (
                   <p className="ad-clash is-box">

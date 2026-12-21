@@ -464,3 +464,5 @@ fieldset:has(.rp-error) .ad-floor { border-color: var(--danger); }
   .ad-rcards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .ad-room-filter { display: inline-flex; justify-self: start; align-items: center; gap: 6px; padding: 2px 4px 2px 14px; border-radius: 99px; background: var(--sky); color: #1f4f54; }
+
+.rp-field input[readonly] { background: var(--field); color: var(--ink-soft); }

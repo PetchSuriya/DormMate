@@ -1,6 +1,7 @@
 // TODO: การจองพื้นที่ส่วนกลางยังไม่มีใน api-spec — เก็บในหน่วยความจำ (รีเฟรชแล้วหาย)
 // เขียนเป็น async เหมือน API จริง พอ backend มี endpoint ค่อยเปลี่ยนไปเรียกผ่าน request() ใน api.ts
 import { formatDate, localDate } from './format.ts'
+import { sampleId } from './mode.ts'
 import { notify } from './notify.ts'
 import type { User } from './types.ts'
 
@@ -72,7 +73,7 @@ const OTHER3_ID = 'other-resident-3'
 const OTHER4_ID = 'other-resident-4'
 // ห้องและชื่อของผู้จองในข้อมูลตัวอย่าง ใช้แสดงในฝั่งแอดมิน
 const RESIDENT: Record<string, Pick<Booking, 'roomNo' | 'residentName'>> = {
-  [TENANT_ID]: { roomNo: '412', residentName: 'สมหญิง รักสงบ' },
+  [TENANT_ID]: { roomNo: '412', residentName: 'สมหญิง รักสะอาด' },
   [OTHER_ID]: { roomNo: '508', residentName: 'ประวิทย์ แสงดี' },
   [OTHER2_ID]: { roomNo: '207', residentName: 'กานดา ศรีสุข' },
   [OTHER3_ID]: { roomNo: '511', residentName: 'ธนพล วงศ์ใหญ่' },
@@ -120,7 +121,7 @@ const bookings: Booking[] = [
 function tellResult(b: Booking, at?: string) {
   const what = `${findArea(b.areaId)?.name} ${formatDate(b.date + 'T00:00')} ${slotLabel(b.startHour)} น.`
   const text = b.status === 'confirmed' ? `อนุมัติการจองแล้ว: ${what}` : `ไม่อนุมัติการจอง ${what} เหตุผล: ${b.rejectReason}`
-  notify({ kind: 'booking', text, link: `/bookings/${b.id}`, at, to: (u) => u.id === b.userId })
+  notify({ kind: 'booking', text, link: `/bookings/${b.id}`, at, to: (u) => sampleId(u) === b.userId })
 }
 // แจ้งเตือนตัวอย่าง: นิติบุคคลตอบหลังส่งคำขอ 1 วัน
 for (const b of bookings)
@@ -148,13 +149,13 @@ export function todaySlots(a: Area): { start: number; state: SlotState }[] {
 }
 
 export async function listMyBookings(user: User): Promise<Booking[]> {
-  return structuredClone(bookings.filter((b) => b.userId === user.id)).sort((a, b) =>
+  return structuredClone(bookings.filter((b) => b.userId === sampleId(user))).sort((a, b) =>
     (b.date + pad(b.startHour)).localeCompare(a.date + pad(a.startHour)),
   )
 }
 
 export async function getBooking(user: User, id: string): Promise<Booking> {
-  const b = bookings.find((x) => x.id === id && x.userId === user.id)
+  const b = bookings.find((x) => x.id === id && x.userId === sampleId(user))
   if (!b) throw new Error('ไม่พบการจองนี้')
   return structuredClone(b)
 }
@@ -170,7 +171,7 @@ export async function createBooking(user: User, body: CreateBookingBody): Promis
     ...body,
     id: 'bk' + seq,
     no: 'BK-' + String(seq).padStart(4, '0'),
-    userId: user.id,
+    userId: sampleId(user),
     roomNo: user.roomNo,
     residentName: user.name,
     status: 'pending',
@@ -182,7 +183,7 @@ export async function createBooking(user: User, body: CreateBookingBody): Promis
 }
 
 export async function cancelBooking(user: User, id: string): Promise<Booking> {
-  const b = bookings.find((x) => x.id === id && x.userId === user.id)
+  const b = bookings.find((x) => x.id === id && x.userId === sampleId(user))
   if (!b) throw new Error('ไม่พบการจองนี้')
   if (!holds(b)) throw new Error('ยกเลิกได้เฉพาะการจองที่รออนุมัติหรือยืนยันแล้ว')
   b.status = 'cancelled'

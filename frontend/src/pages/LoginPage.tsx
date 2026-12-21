@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, login } from '../api/api.ts'
+import { USE_MOCK } from '../api/mode.ts'
 import DormBuilding from '../components/DormBuilding.tsx'
 import './LoginPage.css'
 
@@ -132,8 +133,8 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="login-switch">ยังไม่มีบัญชี? <Link to="/signup">สมัครสมาชิก</Link></p>
-          <p className="login-help">ลืมรหัสผ่าน ติดต่อนิติบุคคลของอาคาร</p>
+          {USE_MOCK && <p className="login-switch">ยังไม่มีบัญชี? <Link to="/signup">สมัครสมาชิก</Link></p>}
+          <p className="login-help">{USE_MOCK ? 'ลืมรหัสผ่าน' : 'ยังไม่มีบัญชีหรือลืมรหัสผ่าน'} ติดต่อนิติบุคคลของอาคาร</p>
 
           {import.meta.env.DEV && (
             <section className="login-dev" aria-label="บัญชีทดสอบ">

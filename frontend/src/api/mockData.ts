@@ -22,11 +22,11 @@ export const users: MockUser[] = [
   },
   {
     id: TENANT_ID,
-    name: 'สมหญิง รักสงบ',
+    name: 'สมหญิง รักสะอาด',
     email: 'tenant@dormmate.test',
     password: 'password123',
     roomNo: '412',
-    phone: '0898765432',
+    phone: '0823456789',
     role: 'tenant',
     createdAt: '2026-12-02T07:30:00Z',
     updatedAt: '2026-12-02T07:30:00Z',
@@ -45,7 +45,7 @@ export const users: MockUser[] = [
 ]
 
 const owner: Pick<Repair, 'userId' | 'residentName' | 'roomNo'> = { userId: OWNER_ID, residentName: 'สมชาย ใจดี', roomNo: '305' }
-const tenant: Pick<Repair, 'userId' | 'residentName' | 'roomNo'> = { userId: TENANT_ID, residentName: 'สมหญิง รักสงบ', roomNo: '412' }
+const tenant: Pick<Repair, 'userId' | 'residentName' | 'roomNo'> = { userId: TENANT_ID, residentName: 'สมหญิง รักสะอาด', roomNo: '412' }
 
 // ครบ 4 status / 6 category / 2 เจ้าของ / วันที่ไม่ซ้ำ
 export const repairs: Repair[] = [

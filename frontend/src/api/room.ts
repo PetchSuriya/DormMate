@@ -113,7 +113,7 @@ set('412', {
   size: 35, rent: 12000, status: 'occupied',
   description: 'ห้องสตูดิโอ ระเบียงวิวสระว่ายน้ำ มีแอร์ 2 เครื่อง และเฟอร์นิเจอร์ครบ',
   owner: { ...person('วิชัย ทองดี', '0867778899', 'wichai@example.com', 700), livesHere: false },
-  tenant: person('สมหญิง รักสงบ', '0898765432', 'tenant@dormmate.test', 16),
+  tenant: person('สมหญิง รักสะอาด', '0823456789', 'tenant@dormmate.test', 16),
   contract: { start: dayFromToday(-345), end: dayFromToday(20) },
 })
 set('109', { status: 'vacant', tenant: null, contract: null, owner: { ...person('อรอุมา พงษ์ไทย', '0811090000', 'onuma@example.com', 900), livesHere: true } })

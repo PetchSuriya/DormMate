@@ -20,7 +20,7 @@ const DELAY_MS = 300
 const users: MockUser[] = structuredClone(seed.users)
 const repairs: Repair[] = structuredClone(seed.repairs)
 
-const tellStatus = (r: Repair, at?: string) =>
+export const tellStatus = (r: Repair, at?: string) =>
   notify({ kind: 'repair', text: `คำร้อง "${r.title}" เปลี่ยนเป็น${STATUS_LABEL[r.status]}`, link: `/repairs/${r.id}`, at, to: (u) => u.id === r.userId })
 // แจ้งเตือนตัวอย่างจากคำร้องที่นิติบุคคลรับเรื่องแล้ว
 for (const r of repairs) if (r.status === 'in_progress' || r.status === 'done') tellStatus(r, r.updatedAt)

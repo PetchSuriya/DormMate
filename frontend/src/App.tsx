@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes, useOutletContext } from 'react-router-dom'
+import { USE_MOCK } from './api/mode.ts'
 import type { ResidentContext } from './components/ResidentLayout.tsx'
 import LandingPage from './pages/LandingPage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
@@ -44,7 +45,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
+        {/* backend ยังไม่มี endpoint สมัครสมาชิก: เปิดเฉพาะโหมดข้อมูลจำลอง */}
+        <Route path="/signup" element={USE_MOCK ? <SignupPage /> : <Navigate to="/login" replace />} />
         <Route element={<ResidentLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/repairs" element={<RepairsPage />} />

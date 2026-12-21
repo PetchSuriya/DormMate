@@ -1,6 +1,7 @@
 // TODO: ยังไม่มีใน api-spec — ค้นผู้อยู่ตามเลขห้อง และคำขอสมัครสมาชิกที่รอนิติบุคคลอนุมัติ รอ backend เพิ่ม endpoint
 import { localDate } from './format.ts'
 import { activateAccount, addPendingAccount, dropPendingAccount, emailTaken } from './mockApi.ts'
+import { USE_MOCK } from './mode.ts'
 import { PASSWORD_RULE, isStrongPassword } from './profile.ts'
 import { assignOwner, assignTenant, peekRoom, roomExists, type Contract } from './room.ts'
 
@@ -31,7 +32,8 @@ export interface Signup {
 }
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
-const signups: Signup[] = [
+// ต่อ backend จริง: อนุมัติแล้วยังล็อกอินไม่ได้ จึงไม่มีคำขอตัวอย่าง (หน้าสมัครก็ซ่อนไว้)
+const signups: Signup[] = !USE_MOCK ? [] : [
   { id: 's1', name: 'อรุณ แสงทอง', email: 'arun@example.com', phone: '0890000001', roomNo: '502', role: 'tenant', createdAt: hoursAgo(26) },
   { id: 's2', name: 'กานต์ ศรีวงศ์', email: 'kan@example.com', phone: '0890000002', roomNo: '412', role: 'tenant', createdAt: hoursAgo(3) },
   { id: 's3', name: 'ภูมิ ชัยมงคล', email: 'phum@example.com', phone: '0890000003', roomNo: '799', role: 'owner', createdAt: hoursAgo(1) },

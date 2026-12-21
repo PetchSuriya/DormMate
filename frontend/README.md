@@ -1,12 +1,31 @@
-# React + Vite
+# DormMate frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev       # ข้อมูลจำลองทั้งหมด ไม่ต้องมี backend
+npm run dev:api   # ต่อ backend จริง ตาม VITE_API_URL ใน .env.api
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+ถ้า backend อยู่ที่อื่น สร้างไฟล์ `.env.api.local` (ไม่ขึ้น git) แล้วใส่ `VITE_API_URL=https://.../api`
 
-## Expanding the ESLint configuration
+บัญชีทดสอบ: `owner@dormmate.test`, `tenant@dormmate.test`, `admin@dormmate.test` รหัส `password123`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## โหมดต่อ backend จริง
+
+| ส่วน | ข้อมูล |
+|---|---|
+| ล็อกอิน โปรไฟล์ (ชื่อ/เบอร์) แจ้งซ่อม ตัวเลขแจ้งซ่อมในแดชบอร์ด | backend |
+| บิล พัสดุ จองพื้นที่ ข่าวสาร ข้อมูลห้อง กราฟสถิติ แจ้งเตือน | จำลอง (รีเฟรชแล้วกลับค่าเดิม) |
+| สมัครสมาชิก เปลี่ยนรหัสผ่าน เปลี่ยนอีเมล เปลี่ยนเลขห้อง | ซ่อนไว้ จนกว่า backend จะมี endpoint |
+
+ตอน build ต้องตั้ง `VITE_USE_MOCK` และ `VITE_API_URL` เอง ถ้าไม่ตั้ง จะเรียก `http://localhost:8080/api`
+
+## ตรวจโค้ด
+
+```bash
+npm run typecheck
+npm run lint
+npm run check:mock
+```

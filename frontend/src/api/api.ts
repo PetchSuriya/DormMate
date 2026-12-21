@@ -1,6 +1,7 @@
 // จุดเดียวที่หน้าเว็บเรียก API — สลับ mock/จริงด้วย VITE_USE_MOCK ใน .env
-import { mockRequest } from './mockApi.ts'
+import { mockRequest, tellStatus } from './mockApi.ts'
 import type { RawResponse } from './mockApi.ts'
+import { USE_MOCK } from './mode.ts'
 import type {
   ApiErrorBody,
   CreateRepairBody,
@@ -14,7 +15,6 @@ import type {
   User,
 } from './types.ts'
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api'
 const TOKEN_KEY = 'token'
 
@@ -84,8 +84,11 @@ export const updateMe = (body: UpdateMeBody) => request<User>('PUT', '/users/me'
 export const listRepairs = (params?: RepairListParams) => request<Paginated<Repair>>('GET', '/repairs' + qs(params))
 export const createRepair = (body: CreateRepairBody) => request<Repair>('POST', '/repairs', body)
 export const getRepair = (id: string) => request<Repair>('GET', `/repairs/${id}`)
-export const updateRepairStatus = (id: string, body: UpdateStatusBody) =>
-  request<Repair>('PATCH', `/repairs/${id}/status`, body)
+export async function updateRepairStatus(id: string, body: UpdateStatusBody) {
+  const repair = await request<Repair>('PATCH', `/repairs/${id}/status`, body)
+  if (!USE_MOCK) tellStatus(repair) // กระดิ่งยังเป็นข้อมูลในหน้าเว็บ (โหมดจำลองแจ้งใน mockApi แล้ว)
+  return repair
+}
 export const cancelRepair = (id: string) => request<Repair>('DELETE', `/repairs/${id}`)
 
 export const getDashboardSummary = () => request<DashboardSummary>('GET', '/dashboard/summary')

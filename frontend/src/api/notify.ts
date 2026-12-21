@@ -1,5 +1,6 @@
 // TODO: การแจ้งเตือนยังไม่มีใน api-spec — เก็บในหน่วยความจำ (รีเฟรชแล้วกลับค่าเดิม) รอ backend เพิ่ม endpoint
 // ไฟล์บิล พัสดุ การจอง ข่าว ห้อง และแจ้งซ่อม เรียก notify() ตอนนิติบุคคลทำรายการ
+import { isSampleUser } from './mode.ts'
 import type { User } from './types.ts'
 
 export type NoteKind = 'bill' | 'parcel' | 'booking' | 'repair' | 'news' | 'room'
@@ -58,7 +59,8 @@ export function notify(input: NoteInput) {
 
 export function listNotes(user: User): Note[] {
   const now = new Date().toISOString()
-  const joined = Date.parse(user.createdAt) // ผู้อยู่ใหม่ไม่เห็นแจ้งเตือนก่อนเปิดบัญชี
+  // ผู้อยู่ใหม่ไม่เห็นแจ้งเตือนก่อนเปิดบัญชี ยกเว้นบัญชีทดสอบของ backend ที่วันเปิดบัญชีคือวันที่รัน seed
+  const joined = isSampleUser(user) ? 0 : Date.parse(user.createdAt)
   return notes
     .filter((n) => n.at <= now && Date.parse(n.at) >= joined && n.to(user))
     .sort((a, b) => b.at.localeCompare(a.at))

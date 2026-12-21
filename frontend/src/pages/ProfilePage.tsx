@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { updateMe } from '../api/api.ts'
 import { formatDate } from '../api/format.ts'
+import { USE_MOCK } from '../api/mode.ts'
 import { PASSWORD_RULE, changeEmail, changePassword, emailOf, isStrongPassword } from '../api/profile.ts'
 import MyActivity from '../components/MyActivity.tsx'
 import { ROLE_LABEL, type ResidentContext } from '../components/ResidentLayout.tsx'
@@ -156,7 +157,8 @@ export default function ProfilePage() {
           </dl>
           <div className="rp-actions">
             <button type="button" className="db-btn db-btn-primary" onClick={() => open('edit')}>แก้ไขโปรไฟล์</button>
-            <button type="button" className="db-btn" onClick={() => open('password')}>เปลี่ยนรหัสผ่าน</button>
+            {/* backend ยังเปลี่ยนรหัสผ่านและอีเมลไม่ได้ */}
+            {USE_MOCK && <button type="button" className="db-btn" onClick={() => open('password')}>เปลี่ยนรหัสผ่าน</button>}
           </div>
         </section>
       )}
@@ -170,9 +172,11 @@ export default function ProfilePage() {
             onChange={(e) => { setName(e.target.value); clear('name') }} />
           <Field id="phone" label="เบอร์โทร" value={phone} inputMode="tel" maxLength={10} autoComplete="tel" placeholder="0812345678"
             error={errors.phone} onChange={(e) => { setPhone(e.target.value.replace(/\D/g, '')); clear('phone') }} />
-          <Field id="email" label="อีเมล" type="email" value={email} autoComplete="email" error={errors.email}
-            onChange={(e) => { setEmail(e.target.value); clear('email') }} />
-          <p className="db-muted pf-hint">เลขห้อง ({user.roomNo}) และบทบาท ({ROLE_LABEL[user.role]}) แก้ได้เฉพาะนิติบุคคล</p>
+          {USE_MOCK && (
+            <Field id="email" label="อีเมล" type="email" value={email} autoComplete="email" error={errors.email}
+              onChange={(e) => { setEmail(e.target.value); clear('email') }} />
+          )}
+          <p className="db-muted pf-hint">{!USE_MOCK && `อีเมล (${email0}) `}เลขห้อง ({user.roomNo}) และบทบาท ({ROLE_LABEL[user.role]}) แก้ได้เฉพาะนิติบุคคล</p>
           {errors.form && <p className="rp-error" role="alert">{errors.form}</p>}
           {actions('บันทึก')}
         </form>
