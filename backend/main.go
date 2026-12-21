@@ -18,12 +18,10 @@ import (
 
 func main() {
 
-	// // // remove this before deploy ###################
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Error loading .env file")
+	// ในเครื่องใช้ไฟล์ .env ส่วนบน Render ไม่มีไฟล์นี้ ใช้ค่าจากหน้า Environment แทน
+	if err := godotenv.Load(); err != nil {
+		log.Println("no .env file, using environment variables")
 	}
-	// /// ############################################
 
 	app := fiber.New(configuration.NewFiberConfiguration())
 	middlewares.Logger(app)
