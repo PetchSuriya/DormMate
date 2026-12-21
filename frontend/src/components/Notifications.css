@@ -22,7 +22,10 @@
 .nt-note.is-parcel .nt-icon { background: #fff3c9; color: #7a5a00; }
 .nt-note.is-repair .nt-icon { background: var(--sky); color: #1f4f54; }
 .nt-note.is-booking .nt-icon { background: #d9f2e2; color: #1e5a37; }
-.nt-body { display: grid; gap: 2px; padding-right: 18px; }
+.nt-note.is-bill .nt-icon { background: #dceefa; color: #1b4f72; }
+.nt-note.is-news .nt-icon { background: #fde4dc; color: #8a3216; }
+.nt-note.is-room .nt-icon { background: #e7e3f6; color: #46358a; }
+.nt-body { min-width: 0; overflow-wrap: anywhere; display: grid; gap: 2px; padding-right: 18px; }
 .nt-when { color: var(--ink-soft); font-size: 13px; }
 
 @media (min-width: 1024px) {

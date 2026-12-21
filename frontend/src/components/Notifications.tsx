@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PLACEHOLDER } from '../api/placeholder.ts'
+import { timeAgo } from '../api/format.ts'
+import { listNotes, markRead } from '../api/notify.ts'
+import type { User } from '../api/types.ts'
 import { Icon } from './Icon.tsx'
 import { ICON } from './icons.ts'
 import './Notifications.css'
 
-const NOTE_ICON = { parcel: 'parcel', repair: 'repair', booking: 'calendar' } as const
+const NOTE_ICON = { parcel: 'parcel', repair: 'repair', booking: 'calendar', bill: 'bill', news: 'megaphone', room: 'room' } as const
 
 // กระดิ่งใน sidebar: กดแล้วเปิดแผงการแจ้งเตือน ปิดด้วยการกดข้างนอกหรือ Esc
-export default function Notifications() {
+export default function Notifications({ user }: { user: User }) {
   const [open, setOpen] = useState(false)
-  // shortcut: อ่านแล้วเก็บแค่ใน state (อยู่ใน layout จึงจำข้ามหน้าได้ แต่รีเฟรชแล้วหาย) รอ backend มี endpoint
-  const [readIds, setReadIds] = useState<string[]>([])
+  const [, refresh] = useReducer((n: number) => n + 1, 0) // วาดใหม่หลังทำเครื่องหมายว่าอ่านแล้ว
   const wrapRef = useRef<HTMLDivElement>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
 
@@ -34,7 +35,11 @@ export default function Notifications() {
     }
   }, [open])
 
-  const notes = PLACEHOLDER.notifications.map((n) => ({ ...n, unread: n.unread && !readIds.includes(n.id) }))
+  const notes = listNotes(user)
+  function read(ids: string[]) {
+    markRead(user, ids)
+    refresh()
+  }
   const unread = notes.filter((n) => n.unread).length
 
   return (
@@ -57,24 +62,25 @@ export default function Notifications() {
           <div className="nt-head">
             <h2>การแจ้งเตือน</h2>
             {unread > 0 && (
-              <button type="button" className="nt-readall" onClick={() => setReadIds(notes.map((n) => n.id))}>อ่านทั้งหมดแล้ว</button>
+              <button type="button" className="nt-readall" onClick={() => read(notes.map((n) => n.id))}>อ่านทั้งหมดแล้ว</button>
             )}
           </div>
+          {notes.length === 0 && <p className="db-muted">ยังไม่มีการแจ้งเตือน</p>}
           <ul className="nt-list">
             {notes.map((n) => (
               <li key={n.id}>
                 <Link
-                  to={n.to}
+                  to={n.link}
                   className={`nt-note is-${n.kind}${n.unread ? ' is-unread' : ''}`}
                   onClick={() => {
-                    setReadIds((ids) => [...ids, n.id])
+                    read([n.id])
                     setOpen(false)
                   }}
                 >
                   <span className="nt-icon"><Icon d={ICON[NOTE_ICON[n.kind]]} /></span>
                   <span className="nt-body">
                     <span className="nt-text">{n.unread && <span className="sr-only">ยังไม่อ่าน: </span>}{n.text}</span>
-                    <span className="nt-when">{n.when}</span>
+                    <span className="nt-when">{timeAgo(n.at)}</span>
                   </span>
                 </Link>
               </li>

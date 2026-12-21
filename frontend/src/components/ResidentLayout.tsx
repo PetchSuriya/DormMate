@@ -28,7 +28,7 @@ const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches
 // โครงร่วมของหน้าลูกบ้าน: เช็ก login, โหลด user, sidebar
 export default function ResidentLayout() {
   const navigate = useNavigate()
-  useLocation() // render ใหม่ทุกครั้งที่เปลี่ยนหน้า ให้ตัวเลขพัสดุรอรับใน sidebar ตรงล่าสุด
+  useLocation() // render ใหม่ทุกครั้งที่เปลี่ยนหน้า ให้ตัวเลขพัสดุรอรับและกระดิ่งใน sidebar ตรงล่าสุด
   const [user, setUser] = useState<User | null>(null)
   const [error, setError] = useState('')
   // คอมเปิดไว้ก่อน มือถือปิดไว้ก่อน
@@ -71,7 +71,7 @@ export default function ResidentLayout() {
             <Icon d={ICON.list} />
           </button>
           <img className="db-brand" src="/logo-light.png" alt="DormMate" width="152" height="32" />
-          <Notifications />
+          <Notifications user={user} />
         </div>
         <nav id="db-nav" aria-label="เมนูหลัก">
           <ul className="db-menu">
@@ -90,7 +90,10 @@ export default function ResidentLayout() {
         <div className="db-me">
           <p className="db-me-name">{user.name}</p>
           <p className="db-muted">ห้อง {user.roomNo} · {ROLE_LABEL[user.role]}</p>
-          <button type="button" className="db-logout" onClick={handleLogout}>ออกจากระบบ</button>
+          <button type="button" className="db-logout" title="ออกจากระบบ" onClick={handleLogout}>
+            <Icon d={ICON.logout} />
+            <span className="db-label">ออกจากระบบ</span>
+          </button>
         </div>
       </aside>
 

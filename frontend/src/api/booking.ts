@@ -1,6 +1,7 @@
 // TODO: การจองพื้นที่ส่วนกลางยังไม่มีใน api-spec — เก็บในหน่วยความจำ (รีเฟรชแล้วหาย)
 // เขียนเป็น async เหมือน API จริง พอ backend มี endpoint ค่อยเปลี่ยนไปเรียกผ่าน request() ใน api.ts
-import { localDate } from './format.ts'
+import { formatDate, localDate } from './format.ts'
+import { notify } from './notify.ts'
 import type { User } from './types.ts'
 
 export type BookingStatus = 'pending' | 'confirmed' | 'used' | 'rejected' | 'cancelled'
@@ -115,6 +116,16 @@ const bookings: Booking[] = [
   seed(OTHER4_ID, 'hall', -10, 18, 'rejected', { people: 12, note: 'งานเลี้ยงสังสรรค์', rejectReason: 'ช่วงเวลานี้นิติบุคคลใช้จัดประชุมลูกบ้าน' }),
 ]
 
+// บอกผู้จองว่าผ่านหรือไม่ผ่าน
+function tellResult(b: Booking, at?: string) {
+  const what = `${findArea(b.areaId)?.name} ${formatDate(b.date + 'T00:00')} ${slotLabel(b.startHour)} น.`
+  const text = b.status === 'confirmed' ? `อนุมัติการจองแล้ว: ${what}` : `ไม่อนุมัติการจอง ${what} เหตุผล: ${b.rejectReason}`
+  notify({ kind: 'booking', text, link: `/bookings/${b.id}`, at, to: (u) => u.id === b.userId })
+}
+// แจ้งเตือนตัวอย่าง: นิติบุคคลตอบหลังส่งคำขอ 1 วัน
+for (const b of bookings)
+  if (b.status === 'confirmed' || b.status === 'rejected') tellResult(b, new Date(Date.parse(b.createdAt) + 86_400_000).toISOString())
+
 // ช่วงที่ถูกจองแล้ว = มีการจองที่ยังไม่ยกเลิก/ไม่ถูกปฏิเสธ ในพื้นที่ วัน และเวลาเดียวกัน
 const holds = (b: Booking) => b.status === 'pending' || b.status === 'confirmed'
 
@@ -211,6 +222,7 @@ export async function approveBooking(id: string): Promise<Booking> {
   const clash = findConflict(b, bookings)
   if (clash) throw new Error(`ช่วงเวลานี้ชนกับ ${clash.no} ที่ยืนยันแล้ว`)
   b.status = 'confirmed'
+  tellResult(b)
   return structuredClone(b)
 }
 
@@ -219,6 +231,7 @@ export async function rejectBooking(id: string, reason: string): Promise<Booking
   if (!reason.trim()) throw new Error('กรุณาใส่เหตุผล')
   b.status = 'rejected'
   b.rejectReason = reason.trim()
+  tellResult(b)
   return structuredClone(b)
 }
 

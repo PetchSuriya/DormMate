@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getDashboardSummary } from '../api/api.ts'
+import { baht, billTotal, isOverdue, listAllBills, type Bill } from '../api/bill.ts'
 import { BOOKING_STATUS_LABEL, findArea, listAllBookings, listPendingBookings, slotLabel, type Booking } from '../api/booking.ts'
 import { formatDate, localDate, repairNo } from '../api/format.ts'
 import { OVERDUE_DAYS, daysWaiting, listAllParcels, type Parcel } from '../api/parcel.ts'
@@ -23,17 +24,19 @@ export default function AdminDashboardPage() {
   const [parcels, setParcels] = useState<Parcel[] | null>(null)
   const [bookings, setBookings] = useState<Booking[] | null>(null)
   const [upcoming, setUpcoming] = useState(0) // การจองที่อนุมัติแล้วและยังไม่ถึงวันใช้
+  const [bills, setBills] = useState<Bill[] | null>(null)
   const [news, setNews] = useState<News[] | null>(null)
   const [repairStats, setRepairStats] = useState<RepairStats | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    Promise.all([getDashboardSummary(), listAllParcels(), listPendingBookings(), listNews(), listAllBookings(), getRepairStats()])
-      .then(([s, p, b, n, all, rs]) => {
+    Promise.all([getDashboardSummary(), listAllParcels(), listPendingBookings(), listNews(), listAllBookings(), getRepairStats(), listAllBills()])
+      .then(([s, p, b, n, all, rs, bl]) => {
         setSummary(s)
         setParcels(p)
         setBookings(b)
         setRepairStats(rs)
+        setBills(bl)
         setUpcoming(all.filter((x) => x.status === 'confirmed' && x.date >= localDate(0)).length)
         // ข่าวที่เผยแพร่แล้ว 3 อันล่าสุด
         setNews(n.filter((x) => x.status === 'published').sort((x, y) => y.publishAt.localeCompare(x.publishAt)).slice(0, 3))
@@ -42,11 +45,19 @@ export default function AdminDashboardPage() {
   }, [])
 
   if (error) return <p role="alert">{error}</p>
-  if (!summary || !parcels || !bookings || !news || !repairStats) return <p>กำลังโหลด…</p>
+  if (!summary || !parcels || !bookings || !news || !repairStats || !bills) return <p>กำลังโหลด…</p>
 
   const waiting = parcels.filter((p) => p.status === 'waiting')
   const overdue = waiting.filter((p) => daysWaiting(p) > OVERDUE_DAYS)
   const { occupied, total } = occupancy()
+
+  const unpaid = bills.filter((b) => b.status === 'unpaid')
+  const sum = (list: Bill[]) => baht(list.reduce((s, b) => s + billTotal(b), 0))
+  const billRows = [
+    { id: 'checking', icon: ICON.image, label: 'สลิปรอตรวจ', list: bills.filter((b) => b.status === 'checking') },
+    { id: 'overdue', icon: ICON.alert, label: 'เกินกำหนด', list: unpaid.filter(isOverdue) },
+    { id: 'unpaid', icon: ICON.clock, label: 'รอชำระ', list: unpaid.filter((b) => !isOverdue(b)) },
+  ]
 
   // part = ส่วนที่เติมในแถบ, rest = ส่วนที่เหลือ
   const stats = [
@@ -87,6 +98,29 @@ export default function AdminDashboardPage() {
           </li>
         ))}
       </ul>
+
+      <section className="db-card ad-money" aria-labelledby="ad-money-title">
+        <div className="ad-money-sum">
+          <h2 id="ad-money-title">ยอดค้างจ่ายค่าน้ำค่าไฟ</h2>
+          <strong>{sum(unpaid)}</strong>
+          <span className="db-muted">จาก {new Set(unpaid.map((b) => b.roomNo)).size} ห้อง (ไม่รวมสลิปรอตรวจ)</span>
+        </div>
+        <ul>
+          {billRows.map((r) => (
+            <li key={r.id}>
+              <Link to={`/admin/bills?show=${r.id}`} className={`ad-money-row is-${r.id}`}>
+                <span className="ad-money-icon" aria-hidden="true"><Icon d={r.icon} /></span>
+                <span className="ad-money-body">
+                  <span>{r.label}</span>
+                  <strong>{r.list.length} บิล</strong>
+                  <span className="db-muted">รวม {sum(r.list)}</span>
+                </span>
+                <Icon d={ICON.next} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {overdue.length > 0 && (
         <div className="ad-alert" role="status">

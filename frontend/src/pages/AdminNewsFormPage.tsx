@@ -124,7 +124,7 @@ export default function AdminNewsFormPage() {
     setSaving(true)
     setSaveError('')
     try {
-      const n = await saveNews(input(status), id)
+      const n = await saveNews(input(status), id, resend)
       const t = `"${n.title}"`
       const notice =
         editingPublished

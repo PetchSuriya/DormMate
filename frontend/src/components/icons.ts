@@ -30,5 +30,6 @@ export const ICON = {
   alert: 'M12 3l10 18H2zM12 10v5M12 18h.01',
   bill: 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6',
   upload: 'M12 16V4M7 9l5-5 5 5M4 16v4h16v-4',
+  logout: 'M14 4H5v16h9M10 12h11M17 8l4 4-4 4',
   lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3M12 15v2',
 }

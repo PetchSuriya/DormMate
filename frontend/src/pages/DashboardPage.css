@@ -101,6 +101,10 @@
 .db-news li.is-urgent { margin-bottom: 4px; padding: 12px 14px; border: 0; border-left: 4px solid var(--danger); border-radius: 4px 12px 12px 4px; background: var(--danger-bg); }
 .db-news li.is-urgent + li { border-top: 0; }
 .db-news li.is-urgent p { font-weight: 600; }
+/* ข่าวที่กดมาจากกระดิ่ง: เปิดเนื้อหาให้อ่าน */
+.db-news li.is-opened:not(.is-urgent) { padding: 12px 14px; border: 0; border-left: 4px solid var(--focus); border-radius: 4px 12px 12px 4px; background: #eaf5f1; }
+.db-news li.is-opened + li { border-top: 0; }
+.db-news li p.db-news-text { font-weight: 400; white-space: pre-line; }
 .db-news-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .db-news-meta time { font-size: 13px; }
 .db-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }

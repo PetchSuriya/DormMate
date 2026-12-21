@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useOutletContext, useSearchParams } from 'react-router-dom'
 import type { AdminContext } from '../components/AdminLayout.tsx'
 import { baht, billTotal, currentRound, isOverdue, listAllBills, monthLabel, type Bill } from '../api/bill.ts'
 import { formatDate } from '../api/format.ts'
@@ -28,7 +28,9 @@ export default function AdminBillsPage() {
   const [view, setView] = useState<'bills' | 'meter'>('bills')
   const [bills, setBills] = useState<Bill[] | null>(null)
   const [error, setError] = useState('')
-  const [filter, setFilter] = useState<FilterId>('checking')
+  // มาจากหน้าภาพรวม: ?show=overdue เปิดรายการนั้นให้เลย
+  const [params] = useSearchParams()
+  const [filter, setFilter] = useState<FilterId>(FILTERS.find((f) => f.id === params.get('show'))?.id ?? 'checking')
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const [pickedId, setPickedId] = useState('')

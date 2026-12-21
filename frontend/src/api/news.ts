@@ -1,4 +1,5 @@
 // TODO: ประกาศข่าวยังไม่มีใน api-spec — เก็บในหน่วยความจำ (รีเฟรชแล้วหาย) รอ backend เพิ่ม endpoint
+import { dropNote, notify } from './notify.ts'
 import { FLOORS, occupiedRoomsOnFloors, roomExists } from './room.ts'
 
 export { FLOORS }
@@ -154,6 +155,21 @@ const news: News[] = [
   }),
 ]
 
+// แจ้งเตือนข่าว 1 เรื่องต่อ 1 ข่าว: ตั้งเวลาไว้จะแสดงเมื่อถึงเวลา กลับเป็นฉบับร่างหรือลบแล้วแจ้งเตือนหายตาม
+const noteId = (n: News) => 'news-' + n.id
+function tellNews(n: News, edited = false) {
+  if (n.status === 'draft') return dropNote(noteId(n))
+  notify({
+    id: noteId(n),
+    kind: 'news',
+    text: `${edited ? 'แก้ไขประกาศ' : n.urgent ? 'ประกาศด่วน' : 'ประกาศใหม่'}: ${n.title}`,
+    link: `/dashboard#news-${n.id}`,
+    at: edited ? n.editedAt : n.publishAt,
+    to: (u) => seesNews(n.audience, u.roomNo),
+  })
+}
+news.forEach((n) => tellNews(n))
+
 const sortDate = (n: News) => n.publishAt || n.createdAt
 // ปักหมุดอยู่บนเสมอ แล้วเรียงใหม่สุดก่อน
 const byPinnedThenNewest = (a: News, b: News) => Number(b.pinned) - Number(a.pinned) || sortDate(b).localeCompare(sortDate(a))
@@ -181,8 +197,9 @@ export async function getNews(id: string): Promise<News> {
   return structuredClone(find(id))
 }
 
+// resend: แก้ประกาศที่เผยแพร่แล้วจะแจ้งเตือนลูกบ้านซ้ำหรือไม่
 // สร้างใหม่ (ไม่มี id) หรือแก้ไข — แก้ประกาศที่เผยแพร่แล้วจะคงสถานะและเวลาเผยแพร่เดิม
-export async function saveNews(input: NewsInput, id?: string): Promise<News> {
+export async function saveNews(input: NewsInput, id?: string, resend = true): Promise<News> {
   const old = id ? find(id) : undefined
   const status = old?.status === 'published' ? 'published' : input.status
   const errors = validateNews({ ...input, status }, pinnedCount(id))
@@ -201,10 +218,13 @@ export async function saveNews(input: NewsInput, id?: string): Promise<News> {
   }
   if (old) {
     Object.assign(old, fields)
-    if (old.status === 'published') old.editedAt = now
-    else {
+    if (old.status === 'published') {
+      old.editedAt = now
+      if (resend) tellNews(old, true)
+    } else {
       old.status = status
       old.publishAt = status === 'published' ? now : status === 'scheduled' ? new Date(input.publishAt!).toISOString() : ''
+      tellNews(old)
     }
     return structuredClone(old)
   }
@@ -220,6 +240,7 @@ export async function saveNews(input: NewsInput, id?: string): Promise<News> {
     editedAt: '',
   }
   news.push(n)
+  tellNews(n)
   return structuredClone(n)
 }
 
@@ -229,6 +250,7 @@ export async function publishDraft(id: string): Promise<News> {
   if (!isComplete(n)) throw new Error('ฉบับร่างยังกรอกไม่ครบ')
   n.status = 'published'
   n.publishAt = new Date().toISOString()
+  tellNews(n)
   return structuredClone(n)
 }
 
@@ -241,6 +263,7 @@ export async function setPinned(id: string, pinned: boolean): Promise<News> {
 
 export async function deleteNews(id: string): Promise<void> {
   news.splice(news.indexOf(find(id)), 1)
+  dropNote('news-' + id)
 }
 
 // ฝั่งลูกบ้าน: เฉพาะที่เผยแพร่แล้วและส่งถึงห้องนี้ — ด่วนขึ้นก่อน แล้วปักหมุด แล้วใหม่สุด

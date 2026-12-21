@@ -34,6 +34,23 @@
 .ad-meter { display: block; height: 6px; margin-top: 6px; overflow: hidden; border-radius: 99px; background: var(--field); }
 .ad-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--focus); }
 
+/* บิลในหน้าภาพรวม: ยอดค้างรวมซ้าย สามสถานะขวา กดแล้วเปิดหน้าบิลที่กรองไว้ให้ */
+.ad-money ul { display: grid; gap: 8px; }
+.ad-money-sum { display: grid; gap: 2px; align-content: center; }
+.ad-money-sum strong { font-size: 28px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.db .ad-money-row { display: flex; align-items: center; gap: 12px; height: 100%; padding: 12px 14px; border-radius: 14px; background: var(--field); color: var(--ink); text-decoration: none; }
+.ad-money-row:hover { box-shadow: inset 0 0 0 1.5px var(--line); }
+.ad-money-row > .db-icon { width: 18px; height: 18px; color: var(--ink-soft); }
+.ad-money-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; }
+.ad-money-icon .db-icon { width: 20px; height: 20px; }
+.ad-money-row.is-checking .ad-money-icon { background: #dceefa; color: #1b4f72; }
+.ad-money-row.is-overdue .ad-money-icon { background: var(--danger-bg); color: var(--danger); }
+.ad-money-row.is-unpaid .ad-money-icon { background: #fff3c9; color: #7a5a00; }
+.ad-money-body { flex: 1; display: grid; min-width: 0; font-size: 14px; }
+.ad-money-body strong { font-size: 18px; }
+@media (min-width: 720px) { .ad-money ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .ad-money { grid-template-columns: 220px 1fr; gap: 20px; } }
+
 /* แถบเตือนพัสดุค้าง: สีเหลืองชุดเดียวกับแถบพัสดุรอรับฝั่งลูกบ้าน */
 .ad-alert { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 14px; border-left: 5px solid #d9a91a; background: #fff6d9; color: #5c4400; }
 .ad-alert > .db-icon { color: #b38600; }

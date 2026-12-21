@@ -1,4 +1,5 @@
 import type { User } from './types.ts'
+import { notify } from './notify.ts'
 import { findResident } from './residents.ts'
 
 // TODO: ยังไม่มีใน api-spec — ข้อมูลตัวอย่างในหน่วยความจำ (รีเฟรชแล้วกลับค่าเดิม) รอ backend เพิ่ม endpoint พัสดุ
@@ -40,6 +41,10 @@ const parcels: Parcel[] = [
   { id: 'p7', roomNo: '511', carrier: 'ไปรษณีย์ไทย', type: 'document', tracking: 'EK993028174TH', arrivedAt: ago(16, 10), status: 'waiting', pickupCode: '2245' },
   { id: 'p8', roomNo: '109', carrier: 'Flash Express', type: 'large', tracking: 'TH0729384615B', arrivedAt: ago(21, 13), status: 'waiting', pickupCode: '8091' },
 ]
+
+const tellArrived = (p: Parcel) =>
+  notify({ kind: 'parcel', text: `พัสดุจาก ${p.carrier} มาถึงแล้ว รับได้ที่สำนักงานนิติบุคคล`, link: `/parcels/${p.id}`, at: p.arrivedAt, to: (u) => u.roomNo === p.roomNo })
+parcels.forEach(tellArrived)
 
 export const parcelNo = (p: Parcel) => 'PC-' + p.id.slice(1).padStart(4, '0')
 
@@ -101,6 +106,7 @@ export async function createParcel(body: CreateParcelBody): Promise<Parcel> {
     pickupCode: String(Math.floor(Math.random() * 10_000)).padStart(4, '0'),
   }
   parcels.push(p)
+  tellArrived(p)
   return { ...p }
 }
 

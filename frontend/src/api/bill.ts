@@ -1,5 +1,6 @@
 import type { User } from './types.ts'
 import { localDate, toDay } from './format.ts'
+import { notify } from './notify.ts'
 import { FLOORS, occupantOf } from './room.ts'
 
 // TODO: ยังไม่มีใน api-spec — ข้อมูลตัวอย่างในหน่วยความจำ (รีเฟรชแล้วกลับค่าเดิม) รอ backend เพิ่ม endpoint บิล
@@ -107,6 +108,15 @@ FLOORS.forEach((f) => {
 })
 for (const b of [...bills].reverse()) if (b.roomNo === '412' || b.roomNo === '305') meters[b.roomNo] = { water: b.water.curr, electric: b.electric.curr }
 
+const tell = (b: Bill, text: string, at?: string) => notify({ kind: 'bill', text, link: `/bills/${b.id}`, at, to: (u) => u.roomNo === b.roomNo })
+const tellNew = (b: Bill, at?: string) => tell(b, `บิล${monthLabel(b.month)} มาแล้ว ยอด ${baht(billTotal(b))}`, at)
+const tellRejected = (b: Bill, at?: string) => tell(b, `สลิปบิล${monthLabel(b.month)} ไม่ผ่าน: ${b.rejectReason}`, at)
+// แจ้งเตือนตัวอย่าง: บิลล่าสุดของห้องที่มีบัญชีทดสอบ
+for (const b of bills.filter((x) => x.id === 'b412-0' || x.id === 'b305-0')) {
+  tellNew(b, new Date(Date.now() - 2 * 86_400_000).toISOString())
+  if (b.rejectReason) tellRejected(b, new Date(Date.now() - 5 * 3_600_000).toISOString())
+}
+
 // ใหม่ไปเก่า เดือนเดียวกันบิลที่ใช้จริงมาก่อนบิลที่ยกเลิก
 const byMonth = (a: Bill, b: Bill) => b.month.localeCompare(a.month) || Number(a.status === 'cancelled') - Number(b.status === 'cancelled')
 // บิลที่ยังใช้จริงของห้อง ใหม่ไปเก่า
@@ -210,7 +220,7 @@ export async function issueBills(readings: Reading[], newRates: { water: number;
   Object.assign(rates, newRates)
   for (const r of readings) {
     const prev = meters[r.roomNo]
-    bills.push({
+    const b: Bill = {
       id: `b${r.roomNo}-${month}-${bills.length}`, // ออกใหม่หลังยกเลิกได้ id ไม่ซ้ำใบเดิม
       roomNo: r.roomNo,
       month,
@@ -218,7 +228,9 @@ export async function issueBills(readings: Reading[], newRates: { water: number;
       water: { prev: prev.water, curr: r.water, rate: rates.water },
       electric: { prev: prev.electric, curr: r.electric, rate: rates.electric },
       status: 'unpaid',
-    })
+    }
+    bills.push(b)
+    tellNew(b)
     meters[r.roomNo] = { water: r.water, electric: r.electric }
   }
   return readings.length
@@ -232,19 +244,23 @@ function findBill(id: string, status: BillStatus) {
 }
 
 export async function approveSlip(id: string): Promise<Bill> {
-  return structuredClone(Object.assign(findBill(id, 'checking'), { status: 'paid', paidBy: 'slip', paidAt: new Date().toISOString() }))
+  const b = Object.assign(findBill(id, 'checking'), { status: 'paid', paidBy: 'slip', paidAt: new Date().toISOString() })
+  tell(b, `สลิปบิล${monthLabel(b.month)} ผ่านแล้ว ชำระครบ ${baht(billTotal(b))}`)
+  return structuredClone(b)
 }
 
 export async function rejectSlip(id: string, reason: string): Promise<Bill> {
   if (!reason.trim()) throw new Error('กรุณาใส่เหตุผล')
   const b = Object.assign(findBill(id, 'checking'), { status: 'unpaid', rejectReason: reason.trim() })
   delete b.slipUrl
+  tellRejected(b)
   return structuredClone(b)
 }
 
 export async function recordCash(id: string): Promise<Bill> {
   const b = Object.assign(findBill(id, 'unpaid'), { status: 'paid', paidBy: 'cash', paidAt: new Date().toISOString() })
   delete b.rejectReason
+  tell(b, `รับเงินสดบิล${monthLabel(b.month)} แล้ว ${baht(billTotal(b))}`)
   return structuredClone(b)
 }
 
@@ -266,5 +282,6 @@ export async function cancelBill(id: string, reason: string): Promise<Bill> {
   Object.assign(b, { status: 'cancelled', cancelReason: reason.trim() })
   delete b.rejectReason
   meters[b.roomNo] = { water: b.water.prev, electric: b.electric.prev }
+  tell(b, `บิล${monthLabel(b.month)} ถูกยกเลิก ไม่ต้องจ่ายใบนี้: ${b.cancelReason}`)
   return structuredClone(b)
 }

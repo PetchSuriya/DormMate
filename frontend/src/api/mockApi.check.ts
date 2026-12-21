@@ -1,6 +1,8 @@
 // ตรวจกฎใน mockApi ตาม spec — รัน: npm run check:mock
 import assert from 'node:assert/strict'
 import { mockRequest } from './mockApi.ts'
+import { listNotes, markRead } from './notify.ts'
+import { deleteNews, saveNews } from './news.ts'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const req = async (m: string, p: string, b: unknown = null, t: string | null = null) => (await mockRequest(m, p, b, t)) as { status: number; data: any }
@@ -53,5 +55,32 @@ const dash = (await req('GET', '/dashboard/summary', null, owner)).data
 assert.equal(dash.repairs.total, 6)
 assert.equal(dash.recentRepairs.length, 5)
 assert.equal(dash.recentRepairs[0].id, id) // ใหม่สุดอยู่บน
+
+// แจ้งเตือน: เปลี่ยนสถานะ 2 ครั้งโดยแอดมิน = เจ้าของคำร้องได้ 2 รายการ คนอื่นไม่ได้
+const me = async (t: string) => (await req('GET', '/users/me', null, t)).data
+const [o, t] = [await me(owner), await me(tenant)]
+const about = (u: typeof o, link: string) => listNotes(u).filter((n) => n.link === link)
+assert.equal(about(o, `/repairs/${id}`).length, 2)
+assert.equal(about(t, `/repairs/${id}`).length, 0)
+markRead(o, listNotes(o).map((n) => n.id))
+assert.ok(listNotes(o).every((n) => !n.unread))
+assert.ok(listNotes(t).some((n) => n.unread)) // อ่านแล้วแยกตามคน
+
+// ข่าว: เฉพาะห้องผู้รับ, ตั้งเวลายังไม่แจ้ง, แก้แบบไม่ส่งซ้ำไม่กลับเป็นยังไม่อ่าน, ลบแล้วหาย
+const base = { title: 'ทดสอบ', body: 'เนื้อหา', category: 'general', urgent: false, image: '', pinned: false } as const
+const n1 = await saveNews({ ...base, audience: { kind: 'floors', floors: [3] }, status: 'published' })
+const link = `/dashboard#news-${n1.id}`
+assert.equal(about(o, link).length, 1)
+assert.equal(about(t, link).length, 0)
+markRead(o, [about(o, link)[0].id])
+await saveNews({ ...base, audience: { kind: 'floors', floors: [3] }, status: 'published' }, n1.id, false)
+assert.equal(about(o, link)[0].unread, false)
+await saveNews({ ...base, audience: { kind: 'floors', floors: [3] }, status: 'published' }, n1.id, true)
+assert.equal(about(o, link)[0].unread, true)
+assert.equal(about(o, link).length, 1)
+await deleteNews(n1.id)
+assert.equal(about(o, link).length, 0)
+const later = await saveNews({ ...base, audience: { kind: 'all' }, status: 'scheduled', publishAt: new Date(Date.now() + 3_600_000).toISOString() })
+assert.equal(about(o, `/dashboard#news-${later.id}`).length, 0)
 
 console.log('mockApi: all checks passed')

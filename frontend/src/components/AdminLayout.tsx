@@ -103,7 +103,10 @@ export default function AdminLayout() {
         <div className="db-me">
           <p className="db-me-name">{user.name}</p>
           <p className="db-muted">เจ้าหน้าที่นิติบุคคล</p>
-          <button type="button" className="db-logout" onClick={handleLogout}>ออกจากระบบ</button>
+          <button type="button" className="db-logout" title="ออกจากระบบ" onClick={handleLogout}>
+            <Icon d={ICON.logout} />
+            <span className="db-label">ออกจากระบบ</span>
+          </button>
         </div>
       </aside>
 

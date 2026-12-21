@@ -1,8 +1,9 @@
 // TODO: ข้อมูลห้อง/สัญญาเช่ายังไม่มีใน api-spec — เก็บในหน่วยความจำ (รีเฟรชแล้วหาย)
 // เขียนเป็น async เหมือน API จริง พอ backend มี endpoint ค่อยเปลี่ยนไปเรียกผ่าน request() ใน api.ts
 // ทะเบียนห้องชุดเดียวของระบบ: หน้าข้อมูลห้องของลูกบ้าน หน้าลูกบ้านของแอดมิน การนับผู้รับข่าว และการเช็กเลขห้อง ใช้ร่วมกัน
-import { localDate } from './format.ts'
+import { formatDate, localDate } from './format.ts'
 import { renameRoomInMock } from './mockApi.ts'
+import { notify } from './notify.ts'
 import type { User } from './types.ts'
 
 export type RoomStatus = 'occupied' | 'vacant'
@@ -233,6 +234,7 @@ export async function updateContract(roomNo: string, c: Contract): Promise<Room>
   const err = validateContract(c)
   if (err) throw new Error(err)
   r.contract = { ...c }
+  notify({ kind: 'room', text: `นิติบุคคลอัปเดตสัญญาเช่า สิ้นสุด ${formatDate(c.end)}`, link: '/room', to: (u) => u.roomNo === r.roomNo })
   return structuredClone(r)
 }
 

@@ -4,7 +4,8 @@
 
 import * as seed from './mockData.ts'
 import type { MockUser } from './mockData.ts'
-import { CATEGORIES, STATUSES } from './types.ts'
+import { notify } from './notify.ts'
+import { CATEGORIES, STATUSES, STATUS_LABEL } from './types.ts'
 import type { Category, Repair, RepairStatus, User } from './types.ts'
 
 export interface RawResponse {
@@ -18,6 +19,11 @@ type Body = Record<string, unknown> | null | undefined
 const DELAY_MS = 300
 const users: MockUser[] = structuredClone(seed.users)
 const repairs: Repair[] = structuredClone(seed.repairs)
+
+const tellStatus = (r: Repair, at?: string) =>
+  notify({ kind: 'repair', text: `คำร้อง "${r.title}" เปลี่ยนเป็น${STATUS_LABEL[r.status]}`, link: `/repairs/${r.id}`, at, to: (u) => u.id === r.userId })
+// แจ้งเตือนตัวอย่างจากคำร้องที่นิติบุคคลรับเรื่องแล้ว
+for (const r of repairs) if (r.status === 'in_progress' || r.status === 'done') tellStatus(r, r.updatedAt)
 
 // นิติบุคคลเปลี่ยนเลขห้อง (เรียกจาก room.ts): บัญชีและคำร้องของห้องย้ายไปเลขใหม่
 export function renameRoomInMock(oldNo: string, newNo: string) {
@@ -138,6 +144,7 @@ function updateStatus(user: User, repair: Repair, body: Body) {
     adminNote: note != null ? str(note) : repair.adminNote,
     updatedAt: now(),
   })
+  tellStatus(repair)
   return ok(repair)
 }
 
@@ -146,6 +153,7 @@ function cancelRepair(user: User, repair: Repair) {
     user.role === 'admin' ? NEXT_STATUS[repair.status].includes('cancelled') : repair.status === 'pending'
   if (!allowed) return fail(400, 'VALIDATION_ERROR', 'ยกเลิกได้เฉพาะคำร้องที่รอดำเนินการ')
   Object.assign(repair, { status: 'cancelled', updatedAt: now() })
+  if (user.role === 'admin') tellStatus(repair)
   return ok(repair)
 }
 
