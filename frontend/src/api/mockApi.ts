@@ -31,6 +31,33 @@ export function renameRoomInMock(oldNo: string, newNo: string) {
   for (const r of repairs) if (r.roomNo === oldNo) r.roomNo = newNo
 }
 
+// ---- สมัครสมาชิก (เรียกจาก residents.ts) ----
+// บัญชีที่รออนุมัติ: อีเมล → รหัสผ่าน แยกจากคำขอที่นิติบุคคลเห็น รหัสผ่านจึงไม่หลุดไปหน้าแอดมิน
+const pendingAccounts = new Map<string, string>()
+export const emailTaken = (email: string) => pendingAccounts.has(email) || users.some((u) => u.email === email && !u.disabled)
+export const addPendingAccount = (email: string, password: string) => pendingAccounts.set(email, password)
+export const dropPendingAccount = (email: string) => pendingAccounts.delete(email)
+export function activateAccount(u: Pick<User, 'name' | 'email' | 'phone' | 'roomNo' | 'role'>) {
+  const password = pendingAccounts.get(u.email)
+  if (!password) throw new Error('ไม่พบบัญชีที่รออนุมัติ')
+  // เคยย้ายออกแล้วกลับมาสมัครใหม่: บัญชีใหม่แทนบัญชีเดิม
+  const old = users.findIndex((x) => x.email === u.email && x.disabled)
+  if (old >= 0) users.splice(old, 1)
+  users.push({ ...u, id: newId(), password, createdAt: now(), updatedAt: now() })
+  pendingAccounts.delete(u.email)
+}
+
+// ย้ายผู้เช่าออก (เรียกจาก room.ts): ปิดบัญชีผู้เช่าของห้องนี้
+export function disableTenantAccount(roomNo: string) {
+  for (const u of users) if (u.roomNo === roomNo && u.role === 'tenant') u.disabled = true
+}
+
+export function changePasswordInMock(userId: string, current: string, next: string) {
+  const u = users.find((x) => x.id === userId)
+  if (u?.password !== current) throw new Error('รหัสผ่านปัจจุบันไม่ถูกต้อง')
+  u.password = next
+}
+
 // ห้ามข้ามขั้น: pending → done ตรง ๆ ไม่ได้
 const NEXT_STATUS: Record<RepairStatus, RepairStatus[]> = {
   pending: ['in_progress', 'cancelled'],
@@ -55,7 +82,7 @@ const isCategory = (v: unknown): v is Category => CATEGORIES.includes(v as Categ
 const isStatus = (v: unknown): v is RepairStatus => STATUSES.includes(v as RepairStatus)
 
 const userFromToken = (token: string | null) =>
-  token?.startsWith('mock-') ? users.find((u) => u.id === token.slice(5)) : undefined
+  token?.startsWith('mock-') ? users.find((u) => u.id === token.slice(5) && !u.disabled) : undefined
 
 const canSee = (user: User, repair: Repair) => user.role === 'admin' || repair.userId === user.id
 const visibleRepairs = (user: User) =>
@@ -67,8 +94,11 @@ function login(body: Body) {
   const email = str(body?.email).toLowerCase()
   const password = body?.password
   if (!email || !password) return fail(400, 'VALIDATION_ERROR', 'กรุณากรอกอีเมลและรหัสผ่าน')
+  // รหัสถูกแต่ยังไม่อนุมัติ: บอกให้รอ (รหัสผิดได้ข้อความเดียวกับบัญชีทั่วไป)
+  if (pendingAccounts.get(email) === password) return fail(403, 'PENDING_APPROVAL', 'บัญชีนี้รอนิติบุคคลอนุมัติ อนุมัติแล้วจึงเข้าสู่ระบบได้')
   const user = users.find((u) => u.email === email)
   if (!user || user.password !== password) return fail(401, 'INVALID_CREDENTIALS', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง')
+  if (user.disabled) return fail(403, 'ACCOUNT_DISABLED', 'บัญชีนี้ถูกปิดแล้ว เพราะย้ายออกจากห้อง หากมีข้อสงสัยติดต่อนิติบุคคล')
   return ok({ token: 'mock-' + user.id, user: publicUser(user) })
 }
 

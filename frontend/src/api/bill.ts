@@ -1,7 +1,7 @@
 import type { User } from './types.ts'
 import { localDate, toDay } from './format.ts'
 import { notify } from './notify.ts'
-import { FLOORS, occupantOf } from './room.ts'
+import { FLOORS, canSeeRoomItem, occupantOf } from './room.ts'
 
 // TODO: ยังไม่มีใน api-spec — ข้อมูลตัวอย่างในหน่วยความจำ (รีเฟรชแล้วกลับค่าเดิม) รอ backend เพิ่ม endpoint บิล
 export type BillStatus = 'unpaid' | 'checking' | 'paid' | 'cancelled'
@@ -22,6 +22,7 @@ export interface Bill {
   status: BillStatus
   rejectReason?: string // นิติตีสลิปกลับ: สถานะกลับเป็น unpaid พร้อมเหตุผล
   cancelReason?: string // นิติยกเลิกบิลที่ส่งผิด เก็บไว้เป็นหลักฐาน ไม่ลบทิ้ง
+  formerTenant?: string // ชื่อผู้เช่าที่ย้ายออกไปแล้ว บิลนี้เป็นของคนนั้น
   slipUrl?: string
   paidAt?: string
   paidBy?: 'slip' | 'cash'
@@ -108,7 +109,7 @@ FLOORS.forEach((f) => {
 })
 for (const b of [...bills].reverse()) if (b.roomNo === '412' || b.roomNo === '305') meters[b.roomNo] = { water: b.water.curr, electric: b.electric.curr }
 
-const tell = (b: Bill, text: string, at?: string) => notify({ kind: 'bill', text, link: `/bills/${b.id}`, at, to: (u) => u.roomNo === b.roomNo })
+const tell = (b: Bill, text: string, at?: string) => notify({ kind: 'bill', text, link: `/bills/${b.id}`, at, to: (u) => canSeeRoomItem(u, b) })
 const tellNew = (b: Bill, at?: string) => tell(b, `บิล${monthLabel(b.month)} มาแล้ว ยอด ${baht(billTotal(b))}`, at)
 const tellRejected = (b: Bill, at?: string) => tell(b, `สลิปบิล${monthLabel(b.month)} ไม่ผ่าน: ${b.rejectReason}`, at)
 // แจ้งเตือนตัวอย่าง: บิลล่าสุดของห้องที่มีบัญชีทดสอบ
@@ -123,18 +124,19 @@ const byMonth = (a: Bill, b: Bill) => b.month.localeCompare(a.month) || Number(a
 const activeBills = (roomNo: string) => bills.filter((b) => b.roomNo === roomNo && b.status !== 'cancelled').sort(byMonth)
 
 export async function listMyBills(user: User): Promise<Bill[]> {
-  return structuredClone(bills.filter((b) => b.roomNo === user.roomNo)).sort(byMonth)
+  return structuredClone(bills.filter((b) => canSeeRoomItem(user, b))).sort(byMonth)
 }
 
 // ยอดค้างจ่ายสำหรับหน้าแรก นับแบบ sync เหมือน waitingCount ของพัสดุ
 export function owedSummary(user: User) {
-  const unpaid = activeBills(user.roomNo).filter((b) => b.status === 'unpaid')
+  const mine = activeBills(user.roomNo).filter((b) => canSeeRoomItem(user, b))
+  const unpaid = mine.filter((b) => b.status === 'unpaid')
   const next = unpaid.at(-1) // ครบกำหนดก่อน
-  return { count: unpaid.length, total: satang(unpaid.reduce((s, b) => s + billTotal(b), 0)), next: next && structuredClone(next) }
+  return { any: mine.length > 0, checking: mine.some((b) => b.status === 'checking'), count: unpaid.length, total: satang(unpaid.reduce((s, b) => s + billTotal(b), 0)), next: next && structuredClone(next) }
 }
 
 export async function getBill(user: User, id: string): Promise<Bill> {
-  const b = bills.find((x) => x.id === id && x.roomNo === user.roomNo)
+  const b = bills.find((x) => x.id === id && canSeeRoomItem(user, x))
   if (!b) throw new Error('ไม่พบบิลนี้')
   return structuredClone(b)
 }
@@ -147,7 +149,7 @@ export function slipError(file: File) {
 }
 
 export async function submitSlip(user: User, id: string, file: File): Promise<Bill> {
-  const b = bills.find((x) => x.id === id && x.roomNo === user.roomNo)
+  const b = bills.find((x) => x.id === id && canSeeRoomItem(user, x))
   if (!b) throw new Error('ไม่พบบิลนี้')
   if (b.status !== 'unpaid') throw new Error(b.status === 'cancelled' ? 'บิลนี้ถูกยกเลิกแล้ว ไม่ต้องจ่าย' : 'บิลนี้ส่งสลิปไปแล้ว')
   const bad = slipError(file)
@@ -156,6 +158,11 @@ export async function submitSlip(user: User, id: string, file: File): Promise<Bi
   b.slipUrl = URL.createObjectURL(file)
   delete b.rejectReason
   return structuredClone(b)
+}
+
+// ย้ายผู้เช่าออก: บิลที่มีอยู่ทั้งหมดเป็นของคนเดิม นิติบุคคลยังตามเก็บได้
+export function closeTenantBills(roomNo: string, name: string) {
+  for (const b of bills) if (b.roomNo === roomNo && !b.formerTenant) b.formerTenant = name
 }
 
 // นิติบุคคลเปลี่ยนเลขห้อง: บิลของห้องย้ายไปเลขใหม่

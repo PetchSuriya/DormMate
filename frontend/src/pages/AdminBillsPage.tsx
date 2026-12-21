@@ -3,7 +3,7 @@ import { useOutletContext, useSearchParams } from 'react-router-dom'
 import type { AdminContext } from '../components/AdminLayout.tsx'
 import { baht, billTotal, currentRound, isOverdue, listAllBills, monthLabel, type Bill } from '../api/bill.ts'
 import { formatDate } from '../api/format.ts'
-import { occupantOf } from '../api/room.ts'
+import { itemOwner } from '../api/room.ts'
 import BillPanel from '../components/BillPanel.tsx'
 import BillStatus from '../components/BillStatus.tsx'
 import MeterEntry from '../components/MeterEntry.tsx'
@@ -144,7 +144,7 @@ export default function AdminBillsPage() {
                         <tr key={b.id} className={b.id === selected?.id ? 'is-selected' : undefined} onClick={() => pick(b.id)}>
                           <td>
                             <button type="button" className="bl-open" aria-label={`เปิดบิลห้อง ${b.roomNo} ${monthLabel(b.month)}`}>{b.roomNo}</button>
-                            <span className="db-muted">{occupantOf(b.roomNo)}</span>
+                            <span className="db-muted">{itemOwner(b)}</span>
                           </td>
                           <td>{monthLabel(b.month)}<span className="db-muted">ครบกำหนด {formatDate(b.dueDate)}</span></td>
                           <td className="bl-num"><strong>{baht(billTotal(b))}</strong></td>

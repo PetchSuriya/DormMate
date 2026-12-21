@@ -257,10 +257,71 @@ td.ad-overdue .ad-cell-sub { color: var(--danger); }
   .ad-areas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* จอโน้ตบุ๊ก: ตารางอยู่ข้างแผง ลดระยะช่องให้พอดีโดยไม่ต้องเลื่อนแนวนอน
+   หน้าลูกบ้านซ่อนชั้น (ดูจากเลขห้องได้) และปุ่มดู (กดทั้งแถวได้อยู่แล้ว) */
+@media (min-width: 1200px) and (max-width: 1499px) {
+  .ad-table.ad-replist, .ad-table.ad-restable { min-width: 0; }
+  .ad-replist th, .ad-replist td { padding-left: 8px; padding-right: 8px; }
+  .ad-replist th:first-child, .ad-replist td:first-child { padding-left: 14px; }
+  .ad-restable .ad-nowrap { white-space: normal; }
+  .ad-restable :is(th, td):is(:nth-child(2), :last-child) { display: none; }
+}
+
 /* ---- หน้าข่าวสาร (แอดมิน) ---- */
 .ad-nfilters { display: flex; flex-wrap: wrap; gap: 8px; }
 .ad-select { min-height: 40px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink); font: inherit; }
 .ad-select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+/* dropdown ทุกจุดของแอดมิน: แต่งรายการที่เปิดออกมาให้เข้ากับปุ่ม
+   เบราว์เซอร์ที่ยังไม่รองรับ base-select จะข้ามทั้งบล็อกและใช้รายการแบบเดิม */
+@supports (appearance: base-select) {
+  .ad-select, .rp-field select,
+  .ad-select::picker(select), .rp-field select::picker(select) { appearance: base-select; }
+  .ad-select, .rp-field select { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+  .ad-select { min-width: 176px; padding: 0 14px 0 16px; }
+  .ad-select:hover, .rp-field select:not([aria-invalid='true']):hover { border-color: var(--focus); }
+
+  .ad-select::picker-icon, .rp-field select::picker-icon {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: -4px 3px 0 0;
+    border: solid var(--ink-soft);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .ad-select:open::picker-icon, .rp-field select:open::picker-icon { margin-top: 4px; transform: rotate(225deg); }
+
+  .ad-select::picker(select), .rp-field select::picker(select) {
+    box-sizing: border-box;
+    min-width: anchor-size(width);
+    max-height: min(380px, 100% - 12px);
+    margin: 6px 0;
+    padding: 6px;
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 12px 28px rgb(43 48 65 / 0.16);
+  }
+
+  .ad-select option, .rp-field option { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding: 0 12px; border-radius: 12px; cursor: pointer; }
+  .ad-select option:is(:hover, :focus-visible), .rp-field option:is(:hover, :focus-visible) { outline: none; background: #e3f1f3; }
+  .ad-select option:focus-visible, .rp-field option:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+  .ad-select option:checked, .rp-field option:checked { background: var(--facade); font-weight: 600; }
+  .ad-select option::checkmark, .rp-field option::checkmark {
+    content: '';
+    order: 1;
+    flex: none;
+    width: 6px;
+    height: 11px;
+    margin: -3px 3px 0 0;
+    border: solid var(--ink);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+}
 .ad-nempty { justify-items: start; gap: 12px; }
 
 .db .ad-nlist { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }

@@ -2,7 +2,7 @@
 // เขียนเป็น async เหมือน API จริง พอ backend มี endpoint ค่อยเปลี่ยนไปเรียกผ่าน request() ใน api.ts
 // ทะเบียนห้องชุดเดียวของระบบ: หน้าข้อมูลห้องของลูกบ้าน หน้าลูกบ้านของแอดมิน การนับผู้รับข่าว และการเช็กเลขห้อง ใช้ร่วมกัน
 import { formatDate, localDate } from './format.ts'
-import { renameRoomInMock } from './mockApi.ts'
+import { disableTenantAccount, renameRoomInMock } from './mockApi.ts'
 import { notify } from './notify.ts'
 import type { User } from './types.ts'
 
@@ -238,10 +238,13 @@ export async function updateContract(roomNo: string, c: Contract): Promise<Room>
   return structuredClone(r)
 }
 
-// ย้ายผู้เช่าออก: ห้องกลับเป็นว่าง (ถ้าเจ้าของไม่ได้อยู่เอง)
+// ย้ายผู้เช่าออก: ห้องกลับเป็นว่าง (ถ้าเจ้าของไม่ได้อยู่เอง) และปิดบัญชีผู้เช่า
+// บิลและพัสดุเดิมให้ผู้เรียกปิดด้วย closeTenantBills / closeTenantParcels
 export async function moveOutTenant(roomNo: string): Promise<Room> {
   const r = findRoom(roomNo)
   if (!r.tenant) throw new Error('ห้องนี้ไม่มีผู้เช่า')
+  notify({ kind: 'room', text: `คุณ${r.tenant.name}ย้ายออกจากห้อง ${r.roomNo} แล้ว`, link: '/room', to: (u) => u.roomNo === r.roomNo && u.role === 'owner' })
+  disableTenantAccount(roomNo)
   r.tenant = null
   r.contract = null
   r.status = 'vacant'
@@ -264,6 +267,13 @@ export async function assignOwner(roomNo: string, p: Person): Promise<Room> {
   r.owner = { ...p, livesHere: !r.tenant }
   return structuredClone(r)
 }
+
+// บิลและพัสดุของผู้เช่าที่ย้ายออกแล้วติดชื่อไว้ใน formerTenant: ผู้เช่าคนใหม่ต้องไม่เห็น เจ้าของห้องและนิติบุคคลยังเห็น
+export const canSeeRoomItem = (u: User, x: { roomNo: string; formerTenant?: string }) =>
+  x.roomNo === u.roomNo && (!x.formerTenant || u.role === 'owner')
+// ชื่อเจ้าของรายการสำหรับฝั่งแอดมิน
+export const itemOwner = (x: { roomNo: string; formerTenant?: string }) =>
+  x.formerTenant ? `${x.formerTenant} (ย้ายออกแล้ว)` : occupantOf(x.roomNo)
 
 // ใช้ตรวจคำขอสมัครสมาชิก
 export const peekRoom = (roomNo: string) => (rooms[roomNo] ? structuredClone(rooms[roomNo]) : undefined)

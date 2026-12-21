@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import {
   CARRIERS,
   OVERDUE_DAYS,
@@ -16,6 +16,7 @@ import {
   type ParcelType,
 } from '../api/parcel.ts'
 import { findResident } from '../api/residents.ts'
+import { itemOwner } from '../api/room.ts'
 import { formatDateTime } from '../api/format.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ICON } from '../components/icons.ts'
@@ -33,7 +34,6 @@ const ROOM_MIN = 3 // เลขห้องในระบบยาว 3 หล�
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
 
 export default function AdminParcelsPage() {
-  const { pathname } = useLocation()
   const [parcels, setParcels] = useState<Parcel[] | null>(null)
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<Filter>('waiting')
@@ -64,11 +64,6 @@ export default function AdminParcelsPage() {
       .then(setParcels)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'โหลดพัสดุไม่สำเร็จ'))
   }, [])
-
-  // มาจากปุ่ม "บันทึกพัสดุใหม่" ในหน้าภาพรวม: พร้อมพิมพ์เลขห้องเลย
-  useEffect(() => {
-    if (pathname.endsWith('/new')) roomRef.current?.focus()
-  }, [pathname])
 
   const resident = room.length >= ROOM_MIN ? findResident(room) : undefined
   const roomChecked = room.length >= ROOM_MIN
@@ -267,7 +262,7 @@ export default function AdminParcelsPage() {
                           <td className="ad-no">{parcelNo(p)}</td>
                           <td>
                             <span className="ad-room">{p.roomNo}</span>
-                            <span className="ad-cell-sub">{findResident(p.roomNo)?.name}</span>
+                            <span className="ad-cell-sub">{itemOwner(p)}</span>
                           </td>
                           <td>
                             {p.carrier}
@@ -305,7 +300,7 @@ export default function AdminParcelsPage() {
           <form onSubmit={handleConfirm} noValidate>
             <h2 id="pk-title">ยืนยันการรับพัสดุ</h2>
             <p className="db-muted">
-              {parcelNo(picking)} · ห้อง {picking.roomNo} · คุณ{findResident(picking.roomNo)?.name} · {picking.carrier}
+              {parcelNo(picking)} · ห้อง {picking.roomNo} · คุณ{itemOwner(picking)} · {picking.carrier}
             </p>
             <div className="rp-field">
               <label htmlFor="pk-code">รหัสรับ 4 หลักของลูกบ้าน</label>

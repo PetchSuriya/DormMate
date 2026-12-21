@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useOutletContext } from 'react-
 import type { ResidentContext } from './components/ResidentLayout.tsx'
 import LandingPage from './pages/LandingPage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
+import SignupPage from './pages/SignupPage.tsx'
 import DashboardPage from './pages/DashboardPage.tsx'
 import RepairsPage from './pages/RepairsPage.tsx'
 import NewRepairPage from './pages/NewRepairPage.tsx'
@@ -14,6 +15,8 @@ import TenantRoomPage from './pages/TenantRoomPage.tsx'
 import BookingsPage from './pages/BookingsPage.tsx'
 import NewBookingPage from './pages/NewBookingPage.tsx'
 import BookingDetailPage from './pages/BookingDetailPage.tsx'
+import NewsPage from './pages/NewsPage.tsx'
+import NewsDetailPage from './pages/NewsDetailPage.tsx'
 import ProfilePage from './pages/ProfilePage.tsx'
 import ParcelsPage from './pages/ParcelsPage.tsx'
 import ParcelDetailPage from './pages/ParcelDetailPage.tsx'
@@ -41,6 +44,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
         <Route element={<ResidentLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/repairs" element={<RepairsPage />} />
@@ -56,6 +60,8 @@ export default function App() {
           <Route path="/parcels/:id" element={<ParcelDetailPage />} />
           <Route path="/bills" element={<BillsPage />} />
           <Route path="/bills/:id" element={<BillDetailPage />} />
+          <Route path="/news" element={<NewsPage />} />
+          <Route path="/news/:id" element={<NewsDetailPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="/admin" element={<AdminLayout />}>
@@ -63,7 +69,6 @@ export default function App() {
           {/* :id? เส้นทางเดียว เลือกแถวใหม่แล้วหน้าไม่ถูกสร้างใหม่ แท็บที่กรองไว้ยังอยู่ */}
           <Route path="repairs/:id?" element={<AdminRepairsPage />} />
           <Route path="parcels" element={<AdminParcelsPage />} />
-          <Route path="parcels/new" element={<AdminParcelsPage />} />
           <Route path="bookings/:id?" element={<AdminBookingsPage />} />
           <Route path="bills" element={<AdminBillsPage />} />
           <Route path="news" element={<AdminNewsPage />} />

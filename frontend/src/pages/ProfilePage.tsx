@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { updateMe } from '../api/api.ts'
 import { formatDate } from '../api/format.ts'
-import { changeEmail, changePassword, emailOf } from '../api/profile.ts'
+import { PASSWORD_RULE, changeEmail, changePassword, emailOf, isStrongPassword } from '../api/profile.ts'
 import MyActivity from '../components/MyActivity.tsx'
 import { ROLE_LABEL, type ResidentContext } from '../components/ResidentLayout.tsx'
 import './Repairs.css'
@@ -102,8 +102,7 @@ export default function ProfilePage() {
     e.preventDefault()
     const found: Errors = {}
     if (!current) found.current = 'กรุณากรอกรหัสผ่านปัจจุบัน'
-    if (next.length < 8 || !/[A-Za-z]/.test(next) || !/\d/.test(next))
-      found.next = 'รหัสใหม่ต้องยาวอย่างน้อย 8 ตัว มีทั้งตัวอักษรและตัวเลข'
+    if (!isStrongPassword(next)) found.next = `รหัสใหม่ต้องยาว${PASSWORD_RULE}`
     else if (next === current) found.next = 'รหัสใหม่ต้องไม่ซ้ำรหัสเดิม'
     if (confirm !== next) found.confirm = 'รหัสใหม่ทั้งสองช่องไม่ตรงกัน'
     if (!check(found)) return

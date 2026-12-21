@@ -2,7 +2,7 @@
 // refresh หน้า = ข้อมูลกลับเป็นแบบนี้ใหม่
 import type { Repair, User } from './types.ts'
 
-export type MockUser = User & { password: string }
+export type MockUser = User & { password: string; disabled?: boolean } // disabled = ย้ายออกแล้ว เข้าสู่ระบบไม่ได้
 
 const OWNER_ID = '676e1f2a9b1c4a0012ab34cd'
 const TENANT_ID = '676e1f2a9b1c4a0012ab34ce'

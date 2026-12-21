@@ -1,6 +1,7 @@
 // TODO: ประกาศข่าวยังไม่มีใน api-spec — เก็บในหน่วยความจำ (รีเฟรชแล้วหาย) รอ backend เพิ่ม endpoint
-import { dropNote, notify } from './notify.ts'
+import { dropNote, listNotes, markRead, notify } from './notify.ts'
 import { FLOORS, occupiedRoomsOnFloors, roomExists } from './room.ts'
+import type { User } from './types.ts'
 
 export { FLOORS }
 
@@ -153,17 +154,22 @@ const news: News[] = [
     body: 'การประปาจะซ่อมท่อเมนหน้าโครงการ กรุณาสำรองน้ำไว้ล่วงหน้า',
     category: 'maintenance', urgent: true, pinned: true, status: 'published', publishAt: daysAgo(1), readRooms: 31,
   }),
+  seed({
+    title: 'ฟิตเนสเปิดให้ใช้แล้วหลังปรับปรุง',
+    body: 'เปลี่ยนลู่วิ่งใหม่ 3 เครื่องและปรับพื้นที่ยกน้ำหนักให้กว้างขึ้น เปิดทุกวัน 06:00–22:00 น.\n\nจองเวลาใช้ได้ที่เมนู "จองพื้นที่ส่วนกลาง" กรุณาสวมรองเท้ากีฬาและเช็ดเครื่องหลังใช้งาน',
+    category: 'event', image: '/areas/fitness.jpg', status: 'published', publishAt: daysAgo(11), readRooms: 42,
+  }),
 ]
 
 // แจ้งเตือนข่าว 1 เรื่องต่อ 1 ข่าว: ตั้งเวลาไว้จะแสดงเมื่อถึงเวลา กลับเป็นฉบับร่างหรือลบแล้วแจ้งเตือนหายตาม
-const noteId = (n: News) => 'news-' + n.id
+const noteId = (n: Pick<News, 'id'>) => 'news-' + n.id
 function tellNews(n: News, edited = false) {
   if (n.status === 'draft') return dropNote(noteId(n))
   notify({
     id: noteId(n),
     kind: 'news',
     text: `${edited ? 'แก้ไขประกาศ' : n.urgent ? 'ประกาศด่วน' : 'ประกาศใหม่'}: ${n.title}`,
-    link: `/dashboard#news-${n.id}`,
+    link: `/news/${n.id}`,
     at: edited ? n.editedAt : n.publishAt,
     to: (u) => seesNews(n.audience, u.roomNo),
   })
@@ -263,7 +269,7 @@ export async function setPinned(id: string, pinned: boolean): Promise<News> {
 
 export async function deleteNews(id: string): Promise<void> {
   news.splice(news.indexOf(find(id)), 1)
-  dropNote('news-' + id)
+  dropNote(noteId({ id }))
 }
 
 // ฝั่งลูกบ้าน: เฉพาะที่เผยแพร่แล้วและส่งถึงห้องนี้ — ด่วนขึ้นก่อน แล้วปักหมุด แล้วใหม่สุด
@@ -272,4 +278,28 @@ export async function listResidentNews(roomNo: string): Promise<News[]> {
   return structuredClone(news.filter((n) => n.status === 'published' && seesNews(n.audience, roomNo))).sort(
     (a, b) => Number(b.urgent) - Number(a.urgent) || byPinnedThenNewest(a, b),
   )
+}
+
+// ข่าวที่ผู้ใช้ยังไม่อ่าน ใช้สถานะเดียวกับกระดิ่ง จะได้ตรงกันเสมอ
+export function unreadNewsIds(user: User) {
+  const unread = new Set(listNotes(user).filter((x) => x.unread).map((x) => x.id))
+  return news.filter((n) => unread.has(noteId(n))).map((n) => n.id)
+}
+
+// ห้องที่เปิดอ่านแต่ละข่าวแล้ว นับห้องละครั้ง
+const readBy = new Map<string, Set<string>>()
+
+// เปิดอ่านข่าว: นับยอดอ่านให้นิติบุคคล และทำเครื่องหมายว่าอ่านแล้วในกระดิ่ง
+export async function readNews(user: User, id: string): Promise<News> {
+  publishDue()
+  const n = news.find((x) => x.id === id && x.status === 'published' && seesNews(x.audience, user.roomNo))
+  if (!n) throw new Error('ไม่พบประกาศนี้ อาจถูกลบไปแล้ว')
+  const rooms = readBy.get(id) ?? new Set()
+  readBy.set(id, rooms)
+  if (!rooms.has(user.roomNo)) {
+    rooms.add(user.roomNo)
+    n.readRooms = Math.min(n.readRooms + 1, audienceCount(n.audience))
+  }
+  markRead(user, [noteId(n)])
+  return structuredClone(n)
 }

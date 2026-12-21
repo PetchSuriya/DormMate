@@ -132,7 +132,8 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="login-help">ยังไม่มีบัญชี หรือลืมรหัสผ่าน ติดต่อนิติบุคคลของอาคาร</p>
+          <p className="login-switch">ยังไม่มีบัญชี? <Link to="/signup">สมัครสมาชิก</Link></p>
+          <p className="login-help">ลืมรหัสผ่าน ติดต่อนิติบุคคลของอาคาร</p>
 
           {import.meta.env.DEV && (
             <section className="login-dev" aria-label="บัญชีทดสอบ">

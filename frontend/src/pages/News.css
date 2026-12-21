@@ -1,0 +1,33 @@
+/* ข่าวสารของลูกบ้าน — แท็บและหน้าว่างจาก Repairs.css ป้ายหมวดจาก DashboardPage.css */
+.db .nw-list { gap: 0; padding: 6px 10px; }
+.nw-list li + li { border-top: 1px solid var(--line); }
+.db .nw-row { display: flex; align-items: center; gap: 16px; padding: 16px 10px; border-radius: 12px; color: var(--ink); text-decoration: none; }
+.nw-row:hover { background: var(--field); }
+.nw-row > .db-icon { width: 18px; height: 18px; color: var(--ink-soft); }
+.nw-body { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.nw-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.nw-meta time { font-size: 13px; }
+.nw-pin { display: inline-flex; align-items: center; gap: 4px; color: var(--focus); font-size: 13px; font-weight: 600; }
+.nw-pin .db-icon { width: 15px; height: 15px; }
+.db-tag.nw-urgent { background: var(--danger-bg); color: var(--danger); }
+.nw-title { font-size: 17px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
+.nw-row.is-unread .nw-title { font-weight: 700; }
+.nw-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--focus); vertical-align: middle; }
+.nw-excerpt { display: -webkit-box; overflow: hidden; color: var(--ink-soft); font-size: 15px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.nw-thumb { flex: none; width: 132px; height: 88px; border-radius: 12px; object-fit: cover; }
+.nw-all { background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
+@media (max-width: 599px) {
+  .db .nw-row { gap: 10px; }
+  .nw-thumb { width: 84px; height: 84px; }
+  .nw-row > .db-icon { display: none; }
+}
+
+.db .nw-back { justify-self: start; margin: 0; }
+.nw-article { gap: 18px; width: 100%; max-width: 760px; }
+.nw-article header { display: grid; gap: 8px; }
+.nw-article h1 { line-height: 1.35; overflow-wrap: anywhere; }
+.nw-image { display: block; width: 100%; max-height: 420px; border-radius: 14px; object-fit: cover; }
+.nw-text { font-size: 17px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+.nw-to { display: flex; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.nw-to .db-icon { width: 18px; height: 18px; }
+@media (min-width: 720px) { .db .nw-article { padding: 28px 32px; } }

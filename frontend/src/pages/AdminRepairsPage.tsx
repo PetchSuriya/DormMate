@@ -128,7 +128,7 @@ export default function AdminRepairsPage() {
             {shown.length === 0 ? (
               <p className="ad-table-empty">{filter === 'all' ? 'ยังไม่มีคำร้อง' : `ไม่มีคำร้องที่${STATUS_LABEL[filter]}`}</p>
             ) : (
-              <table className="ad-table">
+              <table className="ad-table ad-replist">
                 <thead>
                   <tr>
                     <th scope="col">เลขคำร้อง</th>
@@ -158,7 +158,7 @@ export default function AdminRepairsPage() {
                           {r.title}
                         </span>
                       </td>
-                      <td className="db-muted">{formatDate(r.createdAt)}</td>
+                      <td className="db-muted ad-nowrap">{formatDate(r.createdAt)}</td>
                       <td><span className={`rp-status is-${r.status}`}>{STATUS_LABEL[r.status]}</span></td>
                     </tr>
                   ))}

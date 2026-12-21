@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import type { ResidentContext } from '../components/ResidentLayout.tsx'
 import { getDashboardSummary } from '../api/api.ts'
 import { NEWS_CATEGORY_LABEL, listResidentNews, type News } from '../api/news.ts'
@@ -36,7 +36,6 @@ export default function DashboardPage() {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [news, setNews] = useState<News[]>([])
   const [error, setError] = useState('')
-  const { hash } = useLocation() // กดแจ้งเตือนข่าวแล้วมาที่ #news-<id>
 
   useEffect(() => {
     Promise.all([getDashboardSummary(), getMyRoom(user), listMyBookings(user), listResidentNews(user.roomNo)])
@@ -45,22 +44,14 @@ export default function DashboardPage() {
         setRoom(r)
         // ที่จะถึง = ยังไม่ผ่าน และยังมีผล เรียงใกล้สุดก่อน
         setBookings(bk.filter((b) => b.date >= localDate(0) && (b.status === 'pending' || b.status === 'confirmed')).reverse().slice(0, 3))
-        setNews(nw)
+        setNews(nw.slice(0, 3))
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'โหลดข้อมูลไม่สำเร็จ'))
-  }, [user, hash])
-
-  useEffect(() => {
-    if (hash.startsWith('#news-')) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' })
-  }, [hash, news])
+  }, [user])
 
   if (error) return <p role="alert">{error}</p>
   if (!summary || !room) return <p>กำลังโหลด…</p>
 
-  // 3 ข่าวแรก ถ้าข่าวที่กดมาจากแจ้งเตือนไม่ติด 3 อันนี้ ให้ขึ้นมาแทนอันสุดท้าย
-  const opened = news.find((n) => hash === '#news-' + n.id)
-  const top = news.slice(0, 3)
-  const shownNews = opened && !top.includes(opened) ? [...top.slice(0, 2), opened] : top
   const parcelsWaiting = waitingCount(user)
   const owed = owedSummary(user)
   const late = Boolean(owed.next && isOverdue(owed.next))
@@ -89,8 +80,8 @@ export default function DashboardPage() {
             {/* มีใบเดียวไปหน้าจ่ายเลย หลายใบไปหน้ารวม */}
             <Link to={owed.count === 1 ? `/bills/${owed.next!.id}` : '/bills'} className={late ? 'db-glass db-tile is-late' : 'db-glass db-tile'}>
               <span>บิลค้างจ่าย{owed.count > 1 && ` ${owed.count} ใบ`}</span>
-              <strong>{owed.next ? baht(owed.total) : 'ไม่มี'}</strong>
-              <small>{owed.next ? dueText(owed.next) : 'จ่ายครบทุกบิลแล้ว'}</small>
+              <strong>{owed.next ? baht(owed.total) : owed.checking ? 'รอตรวจสลิป' : 'ไม่มี'}</strong>
+              <small>{owed.next ? dueText(owed.next) : owed.checking ? 'ส่งสลิปแล้ว รอนิติบุคคลตรวจ' : owed.any ? 'จ่ายครบทุกบิลแล้ว' : 'ยังไม่มีบิลของห้องนี้'}</small>
             </Link>
           </li>
           <li>
@@ -199,19 +190,18 @@ export default function DashboardPage() {
         </section>
 
         <section className="db-card">
-          <h2>ข่าวจากนิติบุคคล</h2>
+          <div className="db-card-head"><h2>ข่าวจากนิติบุคคล</h2><Link to="/news">ดูทั้งหมด</Link></div>
           <ul className="db-news">
-            {shownNews.length === 0 && <li className="db-muted">ยังไม่มีประกาศ</li>}
-            {shownNews.map((n) => (
-              <li key={n.id} id={'news-' + n.id} className={`${n.urgent ? 'is-urgent' : `is-${n.category}`}${n === opened ? ' is-opened' : ''}`}>
+            {news.length === 0 && <li className="db-muted">ยังไม่มีประกาศ</li>}
+            {news.map((n) => (
+              <li key={n.id} className={n.urgent ? 'is-urgent' : `is-${n.category}`}>
                 <div className="db-news-meta">
                   <span className={`db-tag is-${n.urgent ? 'urgent' : n.category}`}>
                     {n.urgent ? 'ด่วน · ' : ''}{n.category && NEWS_CATEGORY_LABEL[n.category]}
                   </span>
                   <time dateTime={n.publishAt} className="db-muted">{new Date(n.publishAt).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}</time>
                 </div>
-                <p>{n.title}</p>
-                {n === opened && <p className="db-news-text">{n.body}</p>}
+                <p><Link to={`/news/${n.id}`}>{n.title}</Link></p>
               </li>
             ))}
           </ul>

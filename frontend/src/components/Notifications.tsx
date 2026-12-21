@@ -1,7 +1,7 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { timeAgo } from '../api/format.ts'
-import { listNotes, markRead } from '../api/notify.ts'
+import { listNotes, markRead, notesVersion, subscribeNotes } from '../api/notify.ts'
 import type { User } from '../api/types.ts'
 import { Icon } from './Icon.tsx'
 import { ICON } from './icons.ts'
@@ -12,7 +12,7 @@ const NOTE_ICON = { parcel: 'parcel', repair: 'repair', booking: 'calendar', bil
 // กระดิ่งใน sidebar: กดแล้วเปิดแผงการแจ้งเตือน ปิดด้วยการกดข้างนอกหรือ Esc
 export default function Notifications({ user }: { user: User }) {
   const [open, setOpen] = useState(false)
-  const [, refresh] = useReducer((n: number) => n + 1, 0) // วาดใหม่หลังทำเครื่องหมายว่าอ่านแล้ว
+  useSyncExternalStore(subscribeNotes, notesVersion)
   const wrapRef = useRef<HTMLDivElement>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
 
@@ -36,10 +36,6 @@ export default function Notifications({ user }: { user: User }) {
   }, [open])
 
   const notes = listNotes(user)
-  function read(ids: string[]) {
-    markRead(user, ids)
-    refresh()
-  }
   const unread = notes.filter((n) => n.unread).length
 
   return (
@@ -62,7 +58,7 @@ export default function Notifications({ user }: { user: User }) {
           <div className="nt-head">
             <h2>การแจ้งเตือน</h2>
             {unread > 0 && (
-              <button type="button" className="nt-readall" onClick={() => read(notes.map((n) => n.id))}>อ่านทั้งหมดแล้ว</button>
+              <button type="button" className="nt-readall" onClick={() => markRead(user, notes.map((n) => n.id))}>อ่านทั้งหมดแล้ว</button>
             )}
           </div>
           {notes.length === 0 && <p className="db-muted">ยังไม่มีการแจ้งเตือน</p>}
@@ -73,7 +69,7 @@ export default function Notifications({ user }: { user: User }) {
                   to={n.link}
                   className={`nt-note is-${n.kind}${n.unread ? ' is-unread' : ''}`}
                   onClick={() => {
-                    read([n.id])
+                    markRead(user, [n.id])
                     setOpen(false)
                   }}
                 >

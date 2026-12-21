@@ -4,8 +4,8 @@ import type { AdminContext } from '../components/AdminLayout.tsx'
 import { listRepairs } from '../api/api.ts'
 import { cancelActiveBookings, listAllBookings, renameBookingRoom, type Booking } from '../api/booking.ts'
 import { formatDate, localDate } from '../api/format.ts'
-import { renameBillRoom } from '../api/bill.ts'
-import { listAllParcels, renameParcelRoom, type Parcel } from '../api/parcel.ts'
+import { closeTenantBills, listAllBills, renameBillRoom, type Bill } from '../api/bill.ts'
+import { closeTenantParcels, listAllParcels, renameParcelRoom, type Parcel } from '../api/parcel.ts'
 import {
   SIGNUP_ROLE_LABEL,
   approveSignup,
@@ -70,6 +70,7 @@ export default function AdminResidentsPage() {
   const [repairs, setRepairs] = useState<Repair[]>([])
   const [parcels, setParcels] = useState<Parcel[]>([])
   const [bookings, setBookings] = useState<Booking[]>([])
+  const [bills, setBills] = useState<Bill[]>([])
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -97,12 +98,13 @@ export default function AdminResidentsPage() {
 
   async function reload() {
     // shortcut: ดึงทั้งหมดแล้วกรองในเครื่อง (60 ห้อง) — ห้องเกินหลักพันค่อยกรอง/แบ่งหน้าที่ backend
-    const [r, s, rp, pc, bk] = await Promise.all([listRooms(), listSignups(), listRepairs({ limit: 100 }), listAllParcels(), listAllBookings()])
+    const [r, s, rp, pc, bk, bl] = await Promise.all([listRooms(), listSignups(), listRepairs({ limit: 100 }), listAllParcels(), listAllBookings(), listAllBills()])
     setRooms(r)
     setSignups(s)
     setRepairs(rp.data)
     setParcels(pc)
     setBookings(bk)
+    setBills(bl)
   }
 
   useEffect(() => {
@@ -150,7 +152,8 @@ export default function AdminResidentsPage() {
 
   const activity = (no: string) => ({
     repairs: repairs.filter((r) => r.roomNo === no && (r.status === 'pending' || r.status === 'in_progress')).length,
-    parcels: parcels.filter((p) => p.roomNo === no && p.status === 'waiting').length,
+    parcels: parcels.filter((p) => p.roomNo === no && p.status === 'waiting' && !p.formerTenant).length,
+    bills: bills.filter((b) => b.roomNo === no && (b.status === 'unpaid' || b.status === 'checking') && !b.formerTenant).length,
     bookings: bookings.filter((b) => b.roomNo === no && (b.status === 'pending' || b.status === 'confirmed') && b.date >= today).length,
     confirmed: bookings.filter((b) => b.roomNo === no && b.status === 'confirmed' && b.date >= today).length,
   })
@@ -238,6 +241,8 @@ export default function AdminResidentsPage() {
         const r = dialog.room
         const name = r.tenant!.name
         await moveOutTenant(r.roomNo)
+        closeTenantBills(r.roomNo, name)
+        closeTenantParcels(r.roomNo, name)
         const cancelled = await cancelActiveBookings(r.roomNo)
         text = `ย้ายคุณ${name}ออกจากห้อง ${r.roomNo} แล้ว${cancelled ? ` · ยกเลิกการจองที่ค้าง ${cancelled} รายการ` : ''} · ระบบแจ้งเตือนเจ้าของห้องแล้ว`
       }
@@ -372,7 +377,7 @@ export default function AdminResidentsPage() {
               {shown.length === 0 ? (
                 <p className="ad-table-empty">ไม่พบห้องที่ค้นหา</p>
               ) : (
-                <table className="ad-table ad-btable">
+                <table className="ad-table ad-btable ad-restable">
                   <thead>
                     <tr>
                       <th scope="col">ห้อง</th>
@@ -617,15 +622,17 @@ export default function AdminResidentsPage() {
                 <p>
                   บัญชีนี้จะเข้าใช้งานไม่ได้{dialog.room.owner?.livesHere ? ' ห้องยังมีเจ้าของอยู่เอง' : ' และห้องจะกลับเป็นว่าง'}
                 </p>
-                {(moveOutInfo.parcels > 0 || moveOutInfo.bookings > 0) && (
+                {(moveOutInfo.bills > 0 || moveOutInfo.parcels > 0 || moveOutInfo.bookings > 0) && (
                   <p className="ad-clash is-box">
                     <Icon d={ICON.alert} />
                     <span>
                       ยังมี{[
+                        moveOutInfo.bills > 0 && `บิลที่ยังไม่เสร็จ ${moveOutInfo.bills} ใบ`,
                         moveOutInfo.parcels > 0 && `พัสดุรอรับ ${moveOutInfo.parcels} ชิ้น`,
                         moveOutInfo.confirmed > 0 && `การจองที่ยืนยันแล้ว ${moveOutInfo.confirmed} รายการ`,
                         moveOutInfo.bookings - moveOutInfo.confirmed > 0 && `การจองที่รออนุมัติ ${moveOutInfo.bookings - moveOutInfo.confirmed} รายการ`,
-                      ].filter(Boolean).join(' และ ')}
+                      ].filter(Boolean).join(', ')}
+                      {(moveOutInfo.bills > 0 || moveOutInfo.parcels > 0) && ' · ควรเคลียร์ก่อนย้าย เพราะผู้เช่าจะเปิดดูบิลและรหัสรับพัสดุไม่ได้อีก'}
                       {moveOutInfo.bookings > 0 && ' · ระบบจะยกเลิกการจองที่ค้างให้อัตโนมัติ'}
                     </span>
                   </p>

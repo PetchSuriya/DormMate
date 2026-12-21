@@ -1,6 +1,7 @@
 import type { User } from './types.ts'
 import { notify } from './notify.ts'
 import { findResident } from './residents.ts'
+import { canSeeRoomItem } from './room.ts'
 
 // TODO: ยังไม่มีใน api-spec — ข้อมูลตัวอย่างในหน่วยความจำ (รีเฟรชแล้วกลับค่าเดิม) รอ backend เพิ่ม endpoint พัสดุ
 export type ParcelStatus = 'waiting' | 'picked'
@@ -20,6 +21,7 @@ export interface Parcel {
   status: ParcelStatus
   pickupCode: string // รหัส 4 หลักที่ใช้แสดงตอนรับ
   pickedAt?: string
+  formerTenant?: string // ชื่อผู้เช่าที่ย้ายออกไปแล้ว พัสดุนี้เป็นของคนนั้น
 }
 
 const ago = (days: number, hour: number) => {
@@ -43,27 +45,27 @@ const parcels: Parcel[] = [
 ]
 
 const tellArrived = (p: Parcel) =>
-  notify({ kind: 'parcel', text: `พัสดุจาก ${p.carrier} มาถึงแล้ว รับได้ที่สำนักงานนิติบุคคล`, link: `/parcels/${p.id}`, at: p.arrivedAt, to: (u) => u.roomNo === p.roomNo })
+  notify({ kind: 'parcel', text: `พัสดุจาก ${p.carrier} มาถึงแล้ว รับได้ที่สำนักงานนิติบุคคล`, link: `/parcels/${p.id}`, at: p.arrivedAt, to: (u) => canSeeRoomItem(u, p) })
 parcels.forEach(tellArrived)
 
 export const parcelNo = (p: Parcel) => 'PC-' + p.id.slice(1).padStart(4, '0')
 
 // นับแบบ sync ให้ sidebar กับหน้าแรกใช้ได้ทันที
-export const waitingCount = (user: User) => parcels.filter((p) => p.roomNo === user.roomNo && p.status === 'waiting').length
+export const waitingCount = (user: User) => parcels.filter((p) => canSeeRoomItem(user, p) && p.status === 'waiting').length
 
 export async function listMyParcels(user: User) {
-  return parcels.filter((p) => p.roomNo === user.roomNo).map((p) => ({ ...p }))
+  return parcels.filter((p) => canSeeRoomItem(user, p)).map((p) => ({ ...p }))
 }
 
 export async function getParcel(user: User, id: string) {
-  const p = parcels.find((x) => x.id === id && x.roomNo === user.roomNo)
+  const p = parcels.find((x) => x.id === id && canSeeRoomItem(user, x))
   if (!p) throw new Error('ไม่พบพัสดุนี้')
   return { ...p }
 }
 
 // ในระบบจริงเจ้าหน้าที่กดยืนยันจากฝั่งแอดมิน ลูกบ้านเรียกเองไม่ได้ — ตอนนี้ใช้กับปุ่มจำลองเท่านั้น
 export async function simulatePickup(user: User, id: string) {
-  const p = parcels.find((x) => x.id === id && x.roomNo === user.roomNo)
+  const p = parcels.find((x) => x.id === id && canSeeRoomItem(user, x))
   if (!p) throw new Error('ไม่พบพัสดุนี้')
   if (p.status === 'picked') throw new Error('พัสดุนี้รับไปแล้ว')
   p.status = 'picked'
@@ -119,6 +121,11 @@ export async function confirmPickup(id: string, code: string): Promise<Parcel> {
   p.status = 'picked'
   p.pickedAt = new Date().toISOString()
   return { ...p }
+}
+
+// ย้ายผู้เช่าออก: พัสดุที่มีอยู่ทั้งหมดเป็นของคนเดิม
+export function closeTenantParcels(roomNo: string, name: string) {
+  for (const p of parcels) if (p.roomNo === roomNo && !p.formerTenant) p.formerTenant = name
 }
 
 // นิติบุคคลเปลี่ยนเลขห้อง: พัสดุของห้องย้ายไปเลขใหม่

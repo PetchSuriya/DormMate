@@ -15,6 +15,7 @@ const MENU = [
   { to: '/repairs', label: 'แจ้งซ่อม', icon: ICON.repair },
   { to: '/bookings', label: 'จองพื้นที่ส่วนกลาง', icon: ICON.calendar },
   { to: '/parcels', label: 'ติดตามพัสดุ', icon: ICON.parcel, badge: true },
+  { to: '/news', label: 'ข่าวสาร', icon: ICON.megaphone },
   { to: '/profile', label: 'โปรไฟล์', icon: ICON.user },
 ]
 

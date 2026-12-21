@@ -2,7 +2,11 @@
 import assert from 'node:assert/strict'
 import { mockRequest } from './mockApi.ts'
 import { listNotes, markRead } from './notify.ts'
-import { deleteNews, saveNews } from './news.ts'
+import { cancelBill, closeTenantBills, issueBills, listAllBills, listMyBills, owedSummary } from './bill.ts'
+import { closeTenantParcels, listAllParcels, listMyParcels, waitingCount } from './parcel.ts'
+import { moveOutTenant } from './room.ts'
+import { deleteNews, readNews, saveNews } from './news.ts'
+import { approveSignup, createSignup, listSignups, rejectSignup, validateSignup } from './residents.ts'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const req = async (m: string, p: string, b: unknown = null, t: string | null = null) => (await mockRequest(m, p, b, t)) as { status: number; data: any }
@@ -69,7 +73,7 @@ assert.ok(listNotes(t).some((n) => n.unread)) // อ่านแล้วแย�
 // ข่าว: เฉพาะห้องผู้รับ, ตั้งเวลายังไม่แจ้ง, แก้แบบไม่ส่งซ้ำไม่กลับเป็นยังไม่อ่าน, ลบแล้วหาย
 const base = { title: 'ทดสอบ', body: 'เนื้อหา', category: 'general', urgent: false, image: '', pinned: false } as const
 const n1 = await saveNews({ ...base, audience: { kind: 'floors', floors: [3] }, status: 'published' })
-const link = `/dashboard#news-${n1.id}`
+const link = `/news/${n1.id}`
 assert.equal(about(o, link).length, 1)
 assert.equal(about(t, link).length, 0)
 markRead(o, [about(o, link)[0].id])
@@ -78,9 +82,60 @@ assert.equal(about(o, link)[0].unread, false)
 await saveNews({ ...base, audience: { kind: 'floors', floors: [3] }, status: 'published' }, n1.id, true)
 assert.equal(about(o, link)[0].unread, true)
 assert.equal(about(o, link).length, 1)
+// อ่านข่าว: นับห้องละครั้ง ล้างจุดในกระดิ่ง ห้องนอกกลุ่มผู้รับอ่านไม่ได้
+await readNews(o, n1.id)
+assert.equal((await readNews(o, n1.id)).readRooms, 1)
+assert.equal(about(o, link)[0].unread, false)
+await assert.rejects(readNews(t, n1.id))
 await deleteNews(n1.id)
 assert.equal(about(o, link).length, 0)
 const later = await saveNews({ ...base, audience: { kind: 'all' }, status: 'scheduled', publishAt: new Date(Date.now() + 3_600_000).toISOString() })
-assert.equal(about(o, `/dashboard#news-${later.id}`).length, 0)
+assert.equal(about(o, `/news/${later.id}`).length, 0)
+await assert.rejects(readNews(o, later.id)) // ยังไม่ถึงเวลาเผยแพร่
+
+// สมัครสมาชิก: ตรวจข้อมูล → รออนุมัติ → เข้าระบบได้ / ไม่อนุมัติแล้วสมัครใหม่ได้
+const su = { name: 'ทดสอบ สมัคร', email: 'New@Example.com', phone: '0811112222', password: 'abc12345', roomNo: '104', role: 'tenant' } as const
+const tryLogin = (password = su.password as string) => req('POST', '/auth/login', { email: 'new@example.com', password })
+assert.deepEqual(Object.keys(validateSignup({ name: '', email: 'x', phone: '1', password: 'abcdefgh', roomNo: '999', role: '' })).sort(), ['email', 'name', 'password', 'phone', 'role', 'roomNo'])
+assert.ok(validateSignup({ ...su, email: 'OWNER@dormmate.test' }).email) // อีเมลซ้ำ ไม่สนตัวพิมพ์
+const s1 = await createSignup(su)
+assert.ok(!('password' in s1) && (await listSignups()).every((s) => !('password' in s)))
+await assert.rejects(createSignup(su)) // ส่งซ้ำไม่ได้
+assert.equal((await tryLogin()).data.error.code, 'PENDING_APPROVAL')
+assert.equal((await tryLogin('wrong')).data.error.code, 'INVALID_CREDENTIALS')
+await rejectSignup(s1.id, 'ข้อมูลไม่ตรง')
+assert.equal((await tryLogin()).status, 401)
+const s2 = await createSignup(su)
+await assert.rejects(approveSignup(s2.id)) // ผู้เช่าต้องมีสัญญา
+assert.equal((await tryLogin()).status, 403) // อนุมัติไม่ผ่าน บัญชียังไม่เปิด
+await approveSignup(s2.id, { start: '2026-01-01', end: '2027-01-01' })
+const joined = await tryLogin()
+assert.equal(joined.status, 200)
+assert.equal(joined.data.user.roomNo, '104')
+assert.equal(joined.data.user.role, 'tenant')
+assert.equal((await list(joined.data.token)).pagination.total, 0) // ไม่เห็นคำร้องคนอื่น
+
+// ย้ายผู้เช่าออก: บัญชีเดิมปิด ผู้เช่าใหม่ไม่เห็นบิล/พัสดุ/แจ้งเตือนของคนเก่า นิติบุคคลยังเห็นครบ
+const before = { bills: (await listAllBills()).length, parcels: (await listAllParcels()).length }
+await moveOutTenant('412')
+closeTenantBills('412', t.name)
+closeTenantParcels('412', t.name)
+assert.equal((await req('POST', '/auth/login', { email: t.email, password: 'password123' })).data.error.code, 'ACCOUNT_DISABLED')
+assert.equal((await req('GET', '/users/me', null, tenant)).status, 401) // token เดิมใช้ไม่ได้
+const s3 = await createSignup({ ...su, email: 'next@example.com', roomNo: '412' })
+await approveSignup(s3.id, { start: '2026-01-01', end: '2027-01-01' })
+const nu = (await req('POST', '/auth/login', { email: 'next@example.com', password: su.password })).data.user
+assert.equal((await listMyBills(nu)).length, 0)
+assert.equal((await listMyParcels(nu)).length + waitingCount(nu), 0)
+assert.equal(owedSummary(nu).any, false)
+assert.equal(listNotes(nu).length, 0)
+assert.deepEqual({ bills: (await listAllBills()).length, parcels: (await listAllParcels()).length }, before)
+await issueBills([{ roomNo: '412', water: 230, electric: 1500 }], { water: 18, electric: 7 }, '2099-01-01')
+assert.equal((await listMyBills(nu)).length, 1) // บิลใหม่เป็นของคนใหม่
+assert.equal(listNotes(nu).length, 1)
+await cancelBill((await listMyBills(nu))[0].id, 'ทดสอบ')
+const back = await createSignup({ ...su, email: t.email, roomNo: '202' }) // คนเดิมสมัครห้องใหม่ด้วยอีเมลเดิมได้
+await approveSignup(back.id, { start: '2026-01-01', end: '2027-01-01' })
+assert.equal((await req('POST', '/auth/login', { email: t.email, password: su.password })).data.user.roomNo, '202')
 
 console.log('mockApi: all checks passed')

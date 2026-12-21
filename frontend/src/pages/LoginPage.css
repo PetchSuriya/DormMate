@@ -154,8 +154,18 @@
   cursor: progress;
 }
 
-.login-help {
+.login-switch {
   margin: 20px 0 0;
+  text-align: center;
+}
+
+.login-switch a {
+  color: var(--focus);
+  font-weight: 600;
+}
+
+.login-help {
+  margin: 8px 0 0;
   font-size: 14px;
   color: var(--ink-soft);
   text-align: center;
@@ -192,6 +202,96 @@
 
 .login-dev button:hover {
   border-color: var(--primary);
+}
+
+/* หน้าสมัครสมาชิก */
+.su-roles {
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.su-roles legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.su-roles > div,
+.su-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.su-role {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-field);
+  background: var(--field);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.su-role input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.su-role:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.su-role:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px rgb(47 127 209 / 0.2);
+}
+
+.su-roles[aria-invalid='true'] .su-role {
+  border-color: var(--danger);
+}
+
+.su-hint {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.su-summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 20px;
+  margin: 0 0 24px;
+  padding: 16px;
+  border-radius: var(--radius-field);
+  background: var(--field);
+}
+
+.su-summary dt {
+  color: var(--ink-soft);
+}
+
+.su-summary dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.su-done:focus {
+  outline: none;
+}
+
+.login-submit.su-link {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
 }
 
 /* คอม: ตึกซ้ายเต็มความสูง ฟอร์มขวา */

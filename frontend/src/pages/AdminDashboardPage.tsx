@@ -74,10 +74,6 @@ export default function AdminDashboardPage() {
           <h1>ภาพรวมวันนี้</h1>
           <p className="db-muted">{today}</p>
         </div>
-        <div className="db-actions">
-          <Link to="/admin/parcels/new" className="db-btn db-btn-primary">+ บันทึกพัสดุใหม่</Link>
-          <Link to="/admin/news/new" className="db-btn">ประกาศข่าว</Link>
-        </div>
       </header>
 
       <ul className="ad-stats">

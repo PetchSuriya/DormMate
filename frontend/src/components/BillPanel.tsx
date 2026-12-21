@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { approveSlip, baht, billTotal, cancelBill, cancelProblem, currentRound, dueText, isOverdue, meterCost, monthLabel, recordCash, rejectSlip, units, type Bill } from '../api/bill.ts'
 import { formatDate, formatDateTime } from '../api/format.ts'
-import { occupantOf } from '../api/room.ts'
+import { itemOwner } from '../api/room.ts'
 import BillStatus from './BillStatus.tsx'
 
 const REASONS = {
@@ -49,7 +49,7 @@ export default function BillPanel({ bill, onDone }: { bill: Bill; onDone: (messa
       <div className="ad-detail-head">
         <div>
           <p className="db-muted">{monthLabel(bill.month)}</p>
-          <h2>ห้อง {bill.roomNo} {occupantOf(bill.roomNo)}</h2>
+          <h2>ห้อง {bill.roomNo} {itemOwner(bill)}</h2>
         </div>
         <BillStatus bill={bill} />
       </div>
