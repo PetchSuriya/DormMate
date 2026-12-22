@@ -621,6 +621,7 @@ Authorization: Bearer <token>
 }
 ```
 > `roomNo`, `checkResult` backend หาเองจากทะเบียน (แบบเดียวกับ `/vehicles/check`) ถ้า `checkResult` เป็น `not_found` → `roomNo` เป็น `""`
+> ยามไม่กรอก `province` แต่เจอรถในระบบ → backend เติมจังหวัดของรถที่เจอให้
 
 ---
 
