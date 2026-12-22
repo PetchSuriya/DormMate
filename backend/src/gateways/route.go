@@ -14,6 +14,7 @@ func RegisterRoutes(gateway HTTPGateway, app *fiber.App) {
 
 	// 1. Auth
 	auth := api.Group("/auth")
+	auth.Post("/register", gateway.Register)
 	auth.Post("/login", gateway.Login)
 
 	// 2. Profile 

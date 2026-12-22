@@ -21,6 +21,8 @@ func handleError(c *fiber.Ctx, err error) error {
 		return unauthorized(c)
 	case errors.Is(err, services.ErrForbidden):
 		return utils.Error(c, fiber.StatusForbidden, "FORBIDDEN", "ไม่มีสิทธิ์ทำรายการนี้")
+	case errors.Is(err, services.ErrEmailExists):
+		return utils.Error(c, fiber.StatusConflict, "EMAIL_EXISTS", "อีเมลนี้ถูกใช้แล้ว")
 	case errors.Is(err, services.ErrNotFound):
 		return utils.Error(c, fiber.StatusNotFound, "NOT_FOUND", "ไม่พบข้อมูล")
 	default:

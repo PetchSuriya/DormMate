@@ -1,12 +1,11 @@
 # DormMate API Spec
 
-Backend: Go (Gin) + MongoDB
+Backend: Go (Fiber) + MongoDB
 Base URL (local): `http://localhost:8080/api`
 
-> **v2.0 (MVP ส่งศุกร์)**
-> - Login แบบ simple: **ไม่มีหน้าสมัคร** ใช้บัญชีที่สร้างไว้ใน DB
-> - ตัดออก: register, เปลี่ยนรหัสผ่าน, AI Chat (ย้ายไปเฟสถัดไป)
-> - เหลือ 9 endpoint: Auth 1, Profile 2, Fix Request 5, Dashboard 1
+> **v3.0**
+> - เพิ่ม Register: สมัครเองได้ เลือก role `owner` / `tenant` สมัครเสร็จได้ token เลย
+> - มี 10 endpoint: Auth 2, Profile 2, Fix Request 5, Dashboard 1
 
 ---
 
@@ -18,8 +17,8 @@ Base URL (local): `http://localhost:8080/api`
 - วันที่เวลาใช้ ISO 8601 (UTC) เช่น `"2026-12-15T07:30:00Z"`
 - `id` คือ MongoDB ObjectId แบบ string เช่น `"676e1f2a9b1c4a0012ab34cd"`
 
-### Authentication (simple)
-- Login แล้วได้ `token` (JWT อายุ 24 ชม.)
+### Authentication
+- Register หรือ Login แล้วได้ `token` (JWT อายุ 24 ชม.)
 - Endpoint ที่มี 🔒 ต้องส่ง header:
 
 ```
@@ -30,7 +29,7 @@ Authorization: Bearer <token>
 - ได้ `401` → พาไปหน้า login
 - Logout = frontend ลบ token เอง (ไม่มี API)
 
-### บัญชีทดสอบ (สร้างไว้ใน DB แล้ว)
+### บัญชีทดสอบ (สร้างด้วย `go run ./cmd/seed`)
 
 | role | email | password | ห้อง |
 |---|---|---|---|
@@ -39,7 +38,7 @@ Authorization: Bearer <token>
 | admin | `admin@dormmate.test` | `password123` | admin |
 
 ### Roles
-| role | ใคร | สิทธิ์ใน MVP |
+| role | ใคร | สิทธิ์ |
 |---|---|---|
 | `owner` | เจ้าของห้อง | แจ้งซ่อม / ดูและยกเลิกคำร้องของตัวเอง / แก้โปรไฟล์ |
 | `tenant` | ผู้เช่า | เหมือน owner |
@@ -63,6 +62,7 @@ Authorization: Bearer <token>
 | 401 | `INVALID_CREDENTIALS` | อีเมลหรือรหัสผ่านไม่ถูกต้อง |
 | 403 | `FORBIDDEN` | ไม่มีสิทธิ์ (เช่น owner/tenant เรียก API ของ admin) |
 | 404 | `NOT_FOUND` | ไม่พบข้อมูล |
+| 409 | `EMAIL_EXISTS` | สมัครด้วยอีเมลที่มีคนใช้แล้ว |
 | 500 | `INTERNAL_ERROR` | server พัง |
 
 `message` เป็นภาษาไทย frontend แสดงได้เลย
@@ -130,6 +130,37 @@ Authorization: Bearer <token>
 
 ## 1. Auth
 
+### POST `/auth/register` — สมัครสมาชิก
+
+**Request**
+```json
+{
+  "name": "สมศักดิ์ มีสุข",
+  "email": "somsak@example.com",
+  "password": "password123",
+  "roomNo": "501",
+  "phone": "0811111111",
+  "role": "tenant"
+}
+```
+
+| field | บังคับ | กฎ |
+|---|---|---|
+| name | ✅ | 2–100 ตัวอักษร |
+| email | ✅ | รูปแบบอีเมล, ห้ามซ้ำ (ไม่สนตัวพิมพ์เล็ก/ใหญ่) |
+| password | ✅ | 8–72 ตัวอักษร, มีทั้งตัวอักษรภาษาอังกฤษและตัวเลข |
+| roomNo | ✅ | 1–10 ตัวอักษร |
+| phone | ❌ | ตัวเลข 9–10 หลัก |
+| role | ✅ | `owner` หรือ `tenant` เท่านั้น |
+
+> สมัครเป็น `admin` ไม่ได้ (ส่งมา → `400`) บัญชี admin สร้างจาก DB เท่านั้น
+
+**Response `201 Created`** → หน้าตาเหมือน login (`token` + `user`) frontend เก็บ token แล้วพาไป `/dashboard` ได้เลย
+
+**Errors:** `400 VALIDATION_ERROR`, `409 EMAIL_EXISTS`
+
+---
+
 ### POST `/auth/login` — เข้าสู่ระบบ
 
 **Request**
@@ -174,7 +205,7 @@ Authorization: Bearer <token>
 
 ### PUT `/users/me` 🔒 — แก้ข้อมูลตัวเอง
 
-แก้ได้แค่ `name`, `phone` (`email`, `roomNo`, `role` แก้ไม่ได้ใน MVP)
+แก้ได้แค่ `name`, `phone` (`email`, `roomNo`, `role` แก้ไม่ได้)
 
 **Request**
 ```json
@@ -341,26 +372,28 @@ Authorization: Bearer <token>
 
 ---
 
-## สรุป Endpoint (9 ตัว)
+## สรุป Endpoint (10 ตัว)
 
 | # | Method | Path | 🔒 | ใครเรียกได้ | ใช้ที่หน้า |
 |---|---|---|---|---|---|
-| 1 | POST | `/auth/login` | | ทุกคน | /login |
-| 2 | GET | `/users/me` | ✅ | ทุกคน | /profile, navbar |
-| 3 | PUT | `/users/me` | ✅ | ทุกคน | /profile |
-| 4 | GET | `/repairs` | ✅ | ทุกคน* | /repairs, /admin/repairs |
-| 5 | POST | `/repairs` | ✅ | owner, tenant | /repairs/new |
-| 6 | GET | `/repairs/:id` | ✅ | ทุกคน* | รายละเอียดคำร้อง |
-| 7 | PATCH | `/repairs/:id/status` | ✅ | admin | /admin/repairs |
-| 8 | DELETE | `/repairs/:id` | ✅ | ทุกคน* | /repairs, /admin/repairs |
-| 9 | GET | `/dashboard/summary` | ✅ | ทุกคน* | /dashboard, /admin |
+| 1 | POST | `/auth/register` | | ทุกคน | /register |
+| 2 | POST | `/auth/login` | | ทุกคน | /login |
+| 3 | GET | `/users/me` | ✅ | ทุกคน | /profile, navbar |
+| 4 | PUT | `/users/me` | ✅ | ทุกคน | /profile |
+| 5 | GET | `/repairs` | ✅ | ทุกคน* | /repairs, /admin/repairs |
+| 6 | POST | `/repairs` | ✅ | owner, tenant | /repairs/new |
+| 7 | GET | `/repairs/:id` | ✅ | ทุกคน* | รายละเอียดคำร้อง |
+| 8 | PATCH | `/repairs/:id/status` | ✅ | admin | /admin/repairs |
+| 9 | DELETE | `/repairs/:id` | ✅ | ทุกคน* | /repairs, /admin/repairs |
+| 10 | GET | `/dashboard/summary` | ✅ | ทุกคน* | /dashboard, /admin |
 
 \* owner/tenant เห็นและจัดการเฉพาะของตัวเอง, admin เห็นทั้งหมด
 
-## หน้าเว็บ (7 หน้า)
+## หน้าเว็บ (8 หน้า)
 
 | หน้า | role |
 |---|---|
+| `/register` | ทุกคน |
 | `/login` | ทุกคน |
 | `/dashboard` | owner, tenant |
 | `/repairs/new` | owner, tenant |
@@ -370,12 +403,12 @@ Authorization: Bearer <token>
 | `/admin/repairs` | admin |
 
 ## เฟสถัดไป (ยังไม่ทำ)
-- Register + เปลี่ยนรหัสผ่าน
+- เปลี่ยนรหัสผ่าน
 - AI ช่วยแจ้งซ่อม (`POST /chat` ผ่าน Botnoi Agent)
 - ระบบพัสดุ, จองพื้นที่ส่วนกลาง
 - สิทธิ์ owner ต่างจาก tenant
 
 ## หมายเหตุสำหรับ Frontend
 - ระหว่างรอ API จริง ใช้ตัวอย่าง JSON ในไฟล์นี้เป็น mock data ได้เลย
-- Backend เปิด CORS ให้ `http://localhost:5173` (React/Vite) และ `http://localhost:4200` (Angular) — ใช้ port อื่นบอกได้
+- Backend เปิด CORS ให้ทุก origin (เรียกจาก localhost port ไหนก็ได้)
 - Spec เปลี่ยน → อัปเดตไฟล์นี้ใน repo แล้วบอกกันใน chat

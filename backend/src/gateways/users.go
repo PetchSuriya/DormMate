@@ -3,6 +3,7 @@ package gateways
 import (
 	"dormmate-backend/domain/entities"
 	"dormmate-backend/src/middlewares"
+	"dormmate-backend/src/services"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -12,6 +13,16 @@ type loginRequest struct {
 	Password string `json:"password"`
 }
 
+type registerRequest struct {
+	Name     string `json:"name"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
+	RoomNo   string `json:"roomNo"`
+	Phone    string `json:"phone"`
+	Role     string `json:"role"`
+}
+
+// ใช้ทั้ง login และ register
 type loginResponse struct {
 	Token string         `json:"token"`
 	User  *entities.User `json:"user"`
@@ -20,6 +31,27 @@ type loginResponse struct {
 type updateMeRequest struct {
 	Name  string  `json:"name"`
 	Phone *string `json:"phone"` // pointer: ไม่ส่งมา = ไม่แก้เบอร์
+}
+
+// POST /api/auth/register
+func (h *HTTPGateway) Register(c *fiber.Ctx) error {
+	var req registerRequest
+	if err := c.BodyParser(&req); err != nil {
+		return badRequest(c, "รูปแบบข้อมูลไม่ถูกต้อง")
+	}
+
+	token, user, err := h.UserService.Register(services.RegisterInput{
+		Name:     req.Name,
+		Email:    req.Email,
+		Password: req.Password,
+		RoomNo:   req.RoomNo,
+		Phone:    req.Phone,
+		Role:     req.Role,
+	})
+	if err != nil {
+		return handleError(c, err)
+	}
+	return c.Status(fiber.StatusCreated).JSON(loginResponse{Token: token, User: user})
 }
 
 // POST /api/auth/login

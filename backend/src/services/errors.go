@@ -8,6 +8,7 @@ var (
 	ErrUnauthorized       = errors.New("unauthorized")        // 401 UNAUTHORIZED
 	ErrForbidden          = errors.New("forbidden")           // 403 FORBIDDEN
 	ErrNotFound           = errors.New("not found")           // 404 NOT_FOUND
+	ErrEmailExists         = errors.New("email exists")         // 409 EMAIL_EXISTS
 )
 
 
