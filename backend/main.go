@@ -23,6 +23,13 @@ func main() {
 		log.Println("no .env file, using environment variables")
 	}
 
+	// ถ้าลืมตั้งค่าพวกนี้ ให้หยุดเลย ไม่งั้น JWT จะถูก sign ด้วย key ว่างและปลอม token ได้
+	for _, k := range []string{"JWT_SECRET_KEY", "MONGODB_URI", "DATABASE_NAME"} {
+		if os.Getenv(k) == "" {
+			log.Fatalf("missing environment variable %s", k)
+		}
+	}
+
 	app := fiber.New(configuration.NewFiberConfiguration())
 	middlewares.Logger(app)
 	app.Use(recover.New())
@@ -44,5 +51,5 @@ func main() {
 		PORT = "8080"
 	}
 
-	app.Listen(":" + PORT)
+	log.Fatal(app.Listen(":" + PORT))
 }
