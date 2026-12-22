@@ -40,3 +40,8 @@ const (
 	CheckInactive = "inactive"
 	CheckNotFound = "not_found"
 )
+
+const (
+	ReportOpen     = "open"
+	ReportResolved = "resolved"
+)

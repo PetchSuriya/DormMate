@@ -56,4 +56,10 @@ func RegisterRoutes(gateway HTTPGateway, app *fiber.App) {
 	vehicles.Get("/check", role(guard, admin), gateway.CheckPlate)
 	vehicles.Get("/", role(admin), gateway.ListVehicles)
 	vehicles.Delete("/:id", role(owner, tenant, admin), gateway.CancelVehicle)
+
+	// 7. Parking Reports (ยามแจ้งนิติ)
+	reports := api.Group("/parking-reports", requireLogin...)
+	reports.Post("/", role(guard), gateway.CreateParkingReport)
+	reports.Get("/", role(admin), gateway.ListParkingReports)
+	reports.Patch("/:id/status", role(admin), gateway.ChangeParkingReportStatus)
 }

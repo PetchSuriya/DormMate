@@ -34,12 +34,15 @@ func main() {
 	userRepo := repo.NewUsersRepository(mongodb)
 	repairRepo := repo.NewRepairsRepository(mongodb)
 	vehicleRepo := repo.NewVehiclesRepository(mongodb)
+	reportRepo := repo.NewParkingReportsRepository(mongodb)
 
 	userService := sv.NewUsersService(userRepo)
 	repairService := sv.NewRepairsService(repairRepo, userRepo)
 	vehicleService := sv.NewVehiclesService(vehicleRepo, userRepo, maxVehiclesPerRoom())
 
-	gw.NewHTTPGateway(app, userService, repairService, vehicleService)
+	reportService := sv.NewParkingReportsService(reportRepo, vehicleRepo, userRepo)
+
+	gw.NewHTTPGateway(app, userService, repairService, vehicleService, reportService)
 
 	PORT := os.Getenv("PORT")
 
