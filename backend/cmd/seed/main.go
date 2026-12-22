@@ -33,6 +33,7 @@ var users = []seedUser{
 	{Name: "สมชาย ใจดี", Email: "owner@dormmate.test", RoomNo: "305", Phone: "0812345678", Role: "owner"},
 	{Name: "สมหญิง รักสะอาด", Email: "tenant@dormmate.test", RoomNo: "412", Phone: "0823456789", Role: "tenant"},
 	{Name: "นิติบุคคล DormMate", Email: "admin@dormmate.test", RoomNo: "admin", Phone: "0834567890", Role: "admin"},
+	{Name: "สมศักดิ์ เฝ้าดี", Email: "guard@dormmate.test", RoomNo: "", Phone: "0845678901", Role: "guard"},
 }
 
 func main() {
@@ -78,6 +79,7 @@ func main() {
 				"roomNo":    u.RoomNo,
 				"phone":     u.Phone,
 				"role":      u.Role,
+				"status":    "active",
 				"createdAt": now,
 				"updatedAt": now,
 			}},

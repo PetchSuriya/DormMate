@@ -19,6 +19,8 @@ func handleError(c *fiber.Ctx, err error) error {
 		return utils.Error(c, fiber.StatusUnauthorized, "INVALID_CREDENTIALS", "อีเมลหรือรหัสผ่านไม่ถูกต้อง")
 	case errors.Is(err, services.ErrUnauthorized):
 		return unauthorized(c)
+	case errors.Is(err, services.ErrAccountDisabled):
+		return utils.Error(c, fiber.StatusForbidden, "ACCOUNT_DISABLED", "บัญชีนี้ถูกปิดการใช้งาน กรุณาติดต่อนิติบุคคล")
 	case errors.Is(err, services.ErrForbidden):
 		return utils.Error(c, fiber.StatusForbidden, "FORBIDDEN", "ไม่มีสิทธิ์ทำรายการนี้")
 	case errors.Is(err, services.ErrEmailExists):

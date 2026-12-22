@@ -21,3 +21,10 @@ const (
 	CategoryInternet = "internet"
 	CategoryOther = "other"
 )
+const RoleGuard = "guard"
+
+// สถานะบัญชี user และสถานะรถ ใช้ค่าเดียวกัน
+const (
+	StatusActive   = "active"
+	StatusInactive = "inactive"
+)

@@ -68,6 +68,18 @@ func (h *HTTPGateway) Login(c *fiber.Ctx) error {
 	return c.JSON(loginResponse{Token: token, User: user})
 }
 
+// RequireActive ใส่ต่อจาก SetJWtHeaderHandler: บัญชีถูกปิดหลัง login แล้ว → 403 ACCOUNT_DISABLED
+func (h *HTTPGateway) RequireActive(c *fiber.Ctx) error {
+	actor, ok := middlewares.GetAuthUser(c)
+	if !ok {
+		return unauthorized(c)
+	}
+	if err := h.UserService.EnsureActive(actor.ID); err != nil {
+		return handleError(c, err)
+	}
+	return c.Next()
+}
+
 // GET /api/users/me
 func (h *HTTPGateway) GetMe(c *fiber.Ctx) error {
 	actor, ok := middlewares.GetAuthUser(c)
