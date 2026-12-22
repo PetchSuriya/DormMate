@@ -7,14 +7,16 @@ import (
 )
 
 type HTTPGateway struct {
-	UserService   service.IUsersService
-	RepairService service.IRepairsService
+	UserService    service.IUsersService
+	RepairService  service.IRepairsService
+	VehicleService service.IVehiclesService
 }
 
-func NewHTTPGateway(app *fiber.App, users service.IUsersService, repairs service.IRepairsService) {
+func NewHTTPGateway(app *fiber.App, users service.IUsersService, repairs service.IRepairsService, vehicles service.IVehiclesService) {
 	gateway := &HTTPGateway{
-		UserService:   users,
-		RepairService: repairs,
+		UserService:    users,
+		RepairService:  repairs,
+		VehicleService: vehicles,
 	}
 
 	RegisterRoutes(*gateway, app)

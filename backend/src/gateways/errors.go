@@ -11,6 +11,7 @@ import (
 
 func handleError(c *fiber.Ctx, err error) error {
 	var validation services.ValidationError
+	var quota services.QuotaError
 
 	switch {
 	case errors.As(err, &validation):
@@ -25,6 +26,10 @@ func handleError(c *fiber.Ctx, err error) error {
 		return utils.Error(c, fiber.StatusForbidden, "FORBIDDEN", "ไม่มีสิทธิ์ทำรายการนี้")
 	case errors.Is(err, services.ErrEmailExists):
 		return utils.Error(c, fiber.StatusConflict, "EMAIL_EXISTS", "อีเมลนี้ถูกใช้แล้ว")
+	case errors.As(err, &quota):
+		return utils.Error(c, fiber.StatusConflict, "VEHICLE_QUOTA_EXCEEDED", quota.Error())
+	case errors.Is(err, services.ErrPlateExists):
+		return utils.Error(c, fiber.StatusConflict, "PLATE_EXISTS", "ทะเบียนนี้ถูกลงทะเบียนในระบบแล้ว")
 	case errors.Is(err, services.ErrNotFound):
 		return utils.Error(c, fiber.StatusNotFound, "NOT_FOUND", "ไม่พบข้อมูล")
 	default:

@@ -48,4 +48,12 @@ func RegisterRoutes(gateway HTTPGateway, app *fiber.App) {
 	guards.Post("/", gateway.CreateGuard)
 	guards.Get("/", gateway.ListGuards)
 	guards.Patch("/:id/status", gateway.SetGuardStatus)
+
+	// 6. Vehicles
+	vehicles := api.Group("/vehicles", requireLogin...)
+	vehicles.Post("/", role(owner, tenant), gateway.CreateVehicle)
+	vehicles.Get("/me", role(owner, tenant), gateway.MyVehicles)
+	vehicles.Get("/check", role(guard, admin), gateway.CheckPlate)
+	vehicles.Get("/", role(admin), gateway.ListVehicles)
+	vehicles.Delete("/:id", role(owner, tenant, admin), gateway.CancelVehicle)
 }
