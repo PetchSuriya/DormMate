@@ -45,9 +45,7 @@ const ROLES = [
 ]
 
 const STEPS = [
-  USE_MOCK
-    ? { title: 'สมัครสมาชิก', body: 'กรอกเลขห้อง นิติบุคคลอนุมัติแล้วเข้าสู่ระบบได้เลย' }
-    : { title: 'เข้าสู่ระบบ', body: 'ใช้บัญชีที่ได้รับจากนิติบุคคลของอาคาร' },
+  { title: 'สมัครสมาชิก', body: USE_MOCK ? 'กรอกเลขห้อง นิติบุคคลอนุมัติแล้วเข้าสู่ระบบได้เลย' : 'กรอกเลขห้องและข้อมูลติดต่อ แล้วเข้าใช้งานได้ทันที' },
   { title: 'แจ้งซ่อม', body: `เลือกหมวดและเล่าปัญหา คำร้องจะขึ้นว่า “${STATUS_LABEL.pending}”` },
   { title: 'นิติรับเรื่อง', body: `ช่างเข้าดำเนินการ สถานะเปลี่ยนเป็น “${STATUS_LABEL.in_progress}”` },
   { title: 'ซ่อมเสร็จ', body: `นิติปิดงาน สถานะเป็น “${STATUS_LABEL.done}”` },
@@ -202,8 +200,8 @@ export default function LandingPage() {
                 <span>รู้ทุกขั้นตอน</span>
               </h2>
               <p>คำร้องเดินตามลำดับนี้เสมอ ข้ามขั้นไม่ได้ คุณจึงรู้ว่างานอยู่ตรงไหน</p>
-              <Link to={USE_MOCK ? '/signup' : '/login'} className="lp-btn lp-btn-mint">
-                {USE_MOCK ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}
+              <Link to="/signup" className="lp-btn lp-btn-mint">
+                สมัครสมาชิก
               </Link>
             </div>
             <ol className="lp-steps">
@@ -231,7 +229,7 @@ export default function LandingPage() {
             <a href="#categories">งานซ่อม</a>
             <a href="#process">ขั้นตอน</a>
             <Link to="/login">เข้าสู่ระบบ</Link>
-            {USE_MOCK && <Link to="/signup">สมัครสมาชิก</Link>}
+            <Link to="/signup">สมัครสมาชิก</Link>
           </div>
           <div>
             {/* TODO: เบอร์และอีเมลตัวอย่าง เปลี่ยนเป็นข้อมูลจริงของอาคาร */}

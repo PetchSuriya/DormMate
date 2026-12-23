@@ -8,6 +8,7 @@ import type {
   DashboardSummary,
   LoginResponse,
   Paginated,
+  RegisterBody,
   Repair,
   RepairListParams,
   UpdateMeBody,
@@ -74,6 +75,12 @@ const qs = (params: object = {}) => {
 
 export async function login(email: string, password: string): Promise<User> {
   const data = await request<LoginResponse>('POST', '/auth/login', { email, password })
+  localStorage.setItem(TOKEN_KEY, data.token)
+  return data.user
+}
+
+export async function register(body: RegisterBody): Promise<User> {
+  const data = await request<LoginResponse>('POST', '/auth/register', body)
   localStorage.setItem(TOKEN_KEY, data.token)
   return data.user
 }

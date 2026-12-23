@@ -53,6 +53,16 @@ export interface LoginResponse {
   user: User
 }
 
+// POST /auth/register — สมัครแล้วได้ token เลยเหมือน login (ไม่มีขั้นรออนุมัติ)
+export interface RegisterBody {
+  name: string
+  email: string
+  password: string
+  roomNo: string
+  phone: string
+  role: Exclude<Role, 'admin'>
+}
+
 export interface UpdateMeBody {
   name: string
   phone?: string

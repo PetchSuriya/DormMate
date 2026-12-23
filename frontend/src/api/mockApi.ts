@@ -59,6 +59,7 @@ export function changePasswordInMock(userId: string, current: string, next: stri
 }
 
 // ห้ามข้ามขั้น: pending → done ตรง ๆ ไม่ได้
+// โหมดจำลองสมัครผ่าน residents.ts (มีขั้นนิติบุคคลอนุมัติ) ไม่ได้เรียก /auth/register
 const NEXT_STATUS: Record<RepairStatus, RepairStatus[]> = {
   pending: ['in_progress', 'cancelled'],
   in_progress: ['done', 'cancelled'],

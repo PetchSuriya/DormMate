@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { ApiError, register } from '../api/api.ts'
+import { USE_MOCK } from '../api/mode.ts'
 import {
   SIGNUP_ROLE_LABEL,
   createSignup,
@@ -28,8 +30,10 @@ function Field({ id, label, error, hint, ...input }: { id: string; label: string
   )
 }
 
-// สมัครสมาชิก: ส่งคำขอแล้วรอนิติบุคคลอนุมัติที่หน้า /admin/residents
+// สมัครสมาชิก — โหมดจำลอง: ส่งคำขอแล้วรอนิติบุคคลอนุมัติที่หน้า /admin/residents
+// ต่อ backend จริง: POST /auth/register ได้ token เลย พาเข้าหน้าแรกทันที
 export default function SignupPage() {
+  const navigate = useNavigate()
   const [v, setV] = useState<SignupInput>(EMPTY)
   const [errors, setErrors] = useState<SignupErrors>({})
   const [formError, setFormError] = useState('')
@@ -66,10 +70,17 @@ export default function SignupPage() {
     if (first) return formRef.current?.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus()
     setSubmitting(true)
     try {
-      setSent(await createSignup(v))
+      if (USE_MOCK) return setSent(await createSignup(v))
+      const role = v.role as SignupRole // validateSignup ตรวจแล้วว่าไม่ว่าง
+      await register({ name: v.name.trim(), email: v.email.trim().toLowerCase(), password: v.password, roomNo: v.roomNo.trim(), phone: v.phone.trim(), role })
+      navigate('/dashboard', { replace: true })
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง')
       setSubmitting(false)
+      if (err instanceof ApiError && err.code === 'EMAIL_EXISTS') {
+        setErrors({ email: 'อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบ' })
+        return formRef.current?.querySelector<HTMLInputElement>('[name="email"]')?.focus()
+      }
+      setFormError(err instanceof Error ? err.message : 'สมัครไม่สำเร็จ ลองใหม่อีกครั้ง')
     }
   }
 
@@ -101,7 +112,7 @@ export default function SignupPage() {
           ) : (
             <>
               <h1>สมัครสมาชิก</h1>
-              <p className="login-lead">สำหรับเจ้าของห้องและผู้เช่า นิติบุคคลจะตรวจข้อมูลก่อนเปิดใช้บัญชี</p>
+              <p className="login-lead">สำหรับเจ้าของห้องและผู้เช่า {USE_MOCK ? 'นิติบุคคลจะตรวจข้อมูลก่อนเปิดใช้บัญชี' : 'สมัครแล้วเข้าใช้งานได้ทันที'}</p>
 
               <form ref={formRef} onSubmit={handleSubmit} noValidate>
                 {formError && <div className="login-alert" role="alert">{formError}</div>}
@@ -134,6 +145,7 @@ export default function SignupPage() {
                       name="password"
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="new-password"
+                      maxLength={72} // backend เข้ารหัสได้ไม่เกิน 72 ตัว
                       value={v.password}
                       onChange={(e) => set('password', e.target.value)}
                       aria-invalid={Boolean(errors.password)}
@@ -147,7 +159,7 @@ export default function SignupPage() {
                 </div>
 
                 <button className="login-submit" type="submit" disabled={submitting} aria-busy={submitting}>
-                  {submitting ? 'กำลังส่งคำขอ…' : 'ส่งคำขอสมัคร'}
+                  {USE_MOCK ? (submitting ? 'กำลังส่งคำขอ…' : 'ส่งคำขอสมัคร') : submitting ? 'กำลังสมัคร…' : 'สมัครสมาชิก'}
                 </button>
               </form>
 
