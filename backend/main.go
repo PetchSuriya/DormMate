@@ -9,6 +9,7 @@ import (
 	sv "dormmate-backend/src/services"
 	"log"
 	"os"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
@@ -39,11 +40,16 @@ func main() {
 
 	userRepo := repo.NewUsersRepository(mongodb)
 	repairRepo := repo.NewRepairsRepository(mongodb)
+	vehicleRepo := repo.NewVehiclesRepository(mongodb)
+	reportRepo := repo.NewParkingReportsRepository(mongodb)
 
 	userService := sv.NewUsersService(userRepo)
 	repairService := sv.NewRepairsService(repairRepo, userRepo)
+	vehicleService := sv.NewVehiclesService(vehicleRepo, userRepo, maxVehiclesPerRoom())
 
-	gw.NewHTTPGateway(app, userService, repairService)
+	reportService := sv.NewParkingReportsService(reportRepo, vehicleRepo, userRepo)
+
+	gw.NewHTTPGateway(app, userService, repairService, vehicleService, reportService)
 
 	PORT := os.Getenv("PORT")
 
@@ -52,4 +58,13 @@ func main() {
 	}
 
 	log.Fatal(app.Listen(":" + PORT))
+}
+
+// maxVehiclesPerRoom อ่านโควตารถต่อห้องจาก env MAX_VEHICLES_PER_ROOM (default 2)
+func maxVehiclesPerRoom() int64 {
+	n, err := strconv.ParseInt(os.Getenv("MAX_VEHICLES_PER_ROOM"), 10, 64)
+	if err != nil || n < 1 {
+		return 2
+	}
+	return n
 }

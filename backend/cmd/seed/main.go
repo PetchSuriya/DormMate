@@ -11,6 +11,7 @@ import (
 	"time"
 
 	ds "dormmate-backend/domain/datasources"
+	"dormmate-backend/src/services"
 
 	"github.com/joho/godotenv"
 	"go.mongodb.org/mongo-driver/bson"
@@ -29,10 +30,27 @@ type seedUser struct {
 
 const defaultPassword = "password123"
 
+type seedVehicle struct {
+	OwnerEmail string
+	Plate      string
+	Province   string
+	Type       string
+	Brand      string
+	Color      string
+	Status     string
+}
+
+var vehicles = []seedVehicle{
+	{OwnerEmail: "owner@dormmate.test", Plate: "กข 1234", Province: "เชียงราย", Type: "car", Brand: "Toyota", Color: "ขาว", Status: "active"},
+	{OwnerEmail: "tenant@dormmate.test", Plate: "1กค 5678", Province: "เชียงราย", Type: "motorcycle", Brand: "Honda", Color: "ดำ", Status: "active"},
+	{OwnerEmail: "owner@dormmate.test", Plate: "ขค 9999", Province: "เชียงราย", Type: "car", Brand: "Honda", Color: "เทา", Status: "inactive"}, // ไว้เดโมผล inactive
+}
+
 var users = []seedUser{
 	{Name: "สมชาย ใจดี", Email: "owner@dormmate.test", RoomNo: "305", Phone: "0812345678", Role: "owner"},
 	{Name: "สมหญิง รักสะอาด", Email: "tenant@dormmate.test", RoomNo: "412", Phone: "0823456789", Role: "tenant"},
 	{Name: "นิติบุคคล DormMate", Email: "admin@dormmate.test", RoomNo: "admin", Phone: "0834567890", Role: "admin"},
+	{Name: "สมศักดิ์ เฝ้าดี", Email: "guard@dormmate.test", RoomNo: "", Phone: "0845678901", Role: "guard"},
 }
 
 func main() {
@@ -78,6 +96,7 @@ func main() {
 				"roomNo":    u.RoomNo,
 				"phone":     u.Phone,
 				"role":      u.Role,
+				"status":    "active",
 				"createdAt": now,
 				"updatedAt": now,
 			}},
@@ -94,5 +113,52 @@ func main() {
 		}
 	}
 
+	seedVehicles(ctx, db.MongoDB.Database(os.Getenv("DATABASE_NAME")), now)
+
 	log.Printf("done. password for every account: %s", defaultPassword)
+}
+
+// seedVehicles ใส่รถทดสอบ รถที่มีอยู่แล้ว (ทะเบียน + จังหวัด + สถานะเดียวกัน) ไม่สร้างซ้ำ
+func seedVehicles(ctx context.Context, db *mongo.Database, now time.Time) {
+	usersColl := db.Collection("users")
+	vehiclesColl := db.Collection("vehicles")
+
+	for _, v := range vehicles {
+		var owner struct {
+			ID     interface{} `bson:"_id"`
+			RoomNo string      `bson:"roomNo"`
+		}
+		if err := usersColl.FindOne(ctx, bson.M{"email": v.OwnerEmail}).Decode(&owner); err != nil {
+			log.Fatalf("cannot find %s for vehicle %s: %v", v.OwnerEmail, v.Plate, err)
+		}
+
+		normalized := services.NormalizePlate(v.Plate)
+		res, err := vehiclesColl.UpdateOne(ctx,
+			bson.M{"plateNormalized": normalized, "province": v.Province, "status": v.Status},
+			bson.M{"$setOnInsert": bson.M{
+				"userId":          owner.ID,
+				"roomNo":          owner.RoomNo,
+				"plate":           v.Plate,
+				"plateNormalized": normalized,
+				"province":        v.Province,
+				"type":            v.Type,
+				"brand":           v.Brand,
+				"color":           v.Color,
+				"slotNo":          nil,
+				"status":          v.Status,
+				"createdAt":       now,
+				"updatedAt":       now,
+			}},
+			options.Update().SetUpsert(true),
+		)
+		if err != nil {
+			log.Fatalf("cannot seed vehicle %s: %v", v.Plate, err)
+		}
+
+		if res.UpsertedCount == 1 {
+			log.Printf("created  vehicle %-10s room=%s status=%s", v.Plate, owner.RoomNo, v.Status)
+		} else {
+			log.Printf("skipped  vehicle %-10s (already exists)", v.Plate)
+		}
+	}
 }

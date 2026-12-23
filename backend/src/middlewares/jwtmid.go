@@ -27,18 +27,24 @@ func SetJWtHeaderHandler() fiber.Handler {
 	})
 }
 
-// RequireAdmin ใส่ต่อจาก SetJWtHeaderHandler สำหรับ route ที่ admin เท่านั้นเรียกได้ (👑 ใน spec)
-func RequireAdmin() fiber.Handler {
+// RequireRole ใส่ต่อจาก SetJWtHeaderHandler ให้เฉพาะ role ที่ระบุเรียกได้ เช่น RequireRole("guard", "admin")
+// role อื่น → 403
+func RequireRole(roles ...string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		user, ok := GetAuthUser(c)
 		if !ok {
 			return utils.Error(c, fiber.StatusUnauthorized, "UNAUTHORIZED", "กรุณาเข้าสู่ระบบ")
 		}
-		if !user.IsAdmin() {
-			return utils.Error(c, fiber.StatusForbidden, "FORBIDDEN", "เฉพาะนิติบุคคลเท่านั้น")
+		if !user.HasRole(roles...) {
+			return utils.Error(c, fiber.StatusForbidden, "FORBIDDEN", "ไม่มีสิทธิ์ทำรายการนี้")
 		}
 		return c.Next()
 	}
+}
+
+// RequireAdmin สำหรับ route ที่ admin เท่านั้นเรียกได้ (👑 ใน spec)
+func RequireAdmin() fiber.Handler {
+	return RequireRole(entities.RoleAdmin)
 }
 
 // GetAuthUser อ่าน user_id กับ role ออกจาก token ที่ SetJWtHeaderHandler ตรวจแล้ว

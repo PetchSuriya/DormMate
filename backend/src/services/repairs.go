@@ -120,16 +120,7 @@ func (sv *repairsService) List(actor entities.AuthUser, in ListRepairsInput) (*e
 		return nil, ValidationError{"หมวดหมู่ไม่ถูกต้อง"}
 	}
 
-	page, limit := in.Page, in.Limit
-	if page < 1 {
-		page = 1
-	}
-	if limit < 1 {
-		limit = 20
-	}
-	if limit > 100 {
-		limit = 100
-	}
+	page, limit := normalizePage(in.Page, in.Limit)
 
 	filter := ownerFilter(actor)
 	filter.Status = in.Status
@@ -140,15 +131,7 @@ func (sv *repairsService) List(actor entities.AuthUser, in ListRepairsInput) (*e
 		return nil, err
 	}
 
-	return &entities.RepairList{
-		Data: items,
-		Pagination: entities.Pagination{
-			Page:       page,
-			Limit:      limit,
-			Total:      total,
-			TotalPages: (total + limit - 1) / limit, // ปัดขึ้น
-		},
-	}, nil
+	return &entities.RepairList{Data: items, Pagination: newPagination(page, limit, total)}, nil
 }
 
 // Get: GET /repairs/:id
